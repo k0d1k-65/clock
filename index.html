@@ -76,7 +76,73 @@
         align-items: center;
         vertical-align: top;
         padding: 7px 10px;
-        opacity: var(--clock-opacity, 1);
+      }
+
+      /* 透明な枠で寸法を確保し、背景・外枠・影は疑似要素でまとめて透過する。 */
+      .clock,
+      .sample--flip .time [data-role],
+      .sample--flip .date,
+      .sample--station .date {
+        --surface-width: 0px;
+        --surface-top: var(--surface-width);
+        --surface-right: var(--surface-width);
+        --surface-bottom: var(--surface-width);
+        --surface-left: var(--surface-width);
+        --surface-border: transparent;
+        --surface-leading-border: var(--surface-border);
+        --surface-background: none;
+        --surface-shadow: none;
+        position: relative;
+        isolation: isolate;
+        border: solid transparent;
+        border-width: var(--surface-top) var(--surface-right) var(--surface-bottom) var(--surface-left);
+      }
+
+      .clock::before,
+      .sample--flip .time [data-role]::before,
+      .sample--flip .date::before,
+      .sample--station .date::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: calc(-1 * var(--surface-top)) calc(-1 * var(--surface-right))
+          calc(-1 * var(--surface-bottom)) calc(-1 * var(--surface-left));
+        border: solid var(--surface-border);
+        border-width: inherit;
+        border-left-color: var(--surface-leading-border);
+        border-radius: inherit;
+        background: var(--surface-background);
+        box-shadow: var(--surface-shadow);
+        opacity: var(--frame-opacity, 1);
+      }
+
+      .time [data-role],
+      .time .sep,
+      .date {
+        opacity: var(--text-opacity, 1);
+      }
+
+      .time [data-role],
+      .time .sep {
+        color: var(--custom-time-color, var(--separator-color, inherit));
+      }
+
+      .date-content {
+        color: var(--custom-date-color, inherit);
+      }
+
+      .sample--flip .time [data-role],
+      .sample--flip .date,
+      .sample--station .date,
+      .sample--dot-panel .date {
+        opacity: 1;
+      }
+
+      .sample--flip .time .digit,
+      .sample--flip .date-content,
+      .sample--station .date-content,
+      .sample--dot-panel .date-content {
+        opacity: var(--text-opacity, 1);
       }
 
       .time {
@@ -134,10 +200,11 @@
 
       /* 1. ニキシー管の雰囲気を残した、くっきり放電 */
       .sample--nixie .clock {
-        background: rgba(12, 7, 3, 0.82);
-        border: 1px solid var(--clock-border-soft, rgba(255, 150, 55, 0.55));
+        --surface-background: rgba(12, 7, 3, 0.82);
+        --surface-width: 1px;
+        --surface-border: var(--clock-border-soft, rgba(255, 150, 55, 0.55));
         border-radius: 4px;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+        --surface-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
       }
 
       .sample--nixie .time,
@@ -151,7 +218,7 @@
       }
 
       .sample--nixie .sep {
-        color: var(--clock-secondary, #ffbd73);
+        --separator-color: var(--clock-secondary, #ffbd73);
       }
 
       .sample--nixie .date {
@@ -160,10 +227,11 @@
 
       /* 2. 工業計器のアンバー表示パネル */
       .sample--panel .clock {
-        background: #171a1c;
-        border: 2px solid var(--clock-accent, #a45b21);
+        --surface-background: #171a1c;
+        --surface-width: 2px;
+        --surface-border: var(--clock-accent, #a45b21);
         border-radius: 2px;
-        box-shadow: inset 0 0 0 1px #080909, 0 3px 8px #000;
+        --surface-shadow: inset 0 0 0 1px #080909, 0 3px 8px #000;
         padding: 6px;
       }
 
@@ -178,7 +246,7 @@
       }
 
       .sample--panel .sep {
-        color: var(--clock-accent, #d9882b);
+        --separator-color: var(--clock-accent, #d9882b);
       }
 
       .sample--panel .date {
@@ -187,8 +255,9 @@
 
       /* 3. 太さと明暗差で読ませる高コントラスト表示 */
       .sample--digital .clock {
-        background: #080b0d;
-        border: 2px solid var(--clock-accent, #f4a340);
+        --surface-background: #080b0d;
+        --surface-width: 2px;
+        --surface-border: var(--clock-accent, #f4a340);
         border-radius: 0;
         padding: 8px 12px;
       }
@@ -205,7 +274,10 @@
         --number-spacing: 1px;
       }
 
-      .sample--digital .sep,
+      .sample--digital .sep {
+        --separator-color: var(--clock-secondary, #fff0bf);
+      }
+
       .sample--digital .date {
         color: var(--clock-secondary, #fff0bf);
       }
@@ -232,14 +304,15 @@
 
       .sample--flip .time [data-role] {
         padding: 0.12em 0.18em 0.15em;
-        border: 1px solid var(--clock-border-soft, #6f6863);
+        --surface-width: 1px;
+        --surface-border: var(--clock-border-soft, #6f6863);
         border-radius: 0.15em;
-        background: linear-gradient(#343034 49%, #101014 49% 51%, #222023 51%);
-        box-shadow: 0 2px 0 #110f12;
+        --surface-background: linear-gradient(#343034 49%, #101014 49% 51%, #222023 51%);
+        --surface-shadow: 0 2px 0 #110f12;
       }
 
       .sample--flip .sep {
-        color: var(--clock-accent, #e9b87a);
+        --separator-color: var(--clock-accent, #e9b87a);
         font-size: 0.64em;
       }
 
@@ -247,16 +320,17 @@
         padding: 0.2em 0.55em;
         border-radius: 0.26em;
         color: var(--clock-secondary, #e5d8c9);
-        background: #18161bea;
+        --surface-background: #18161bea;
         font-family: "Share Tech Mono", Consolas, monospace;
       }
 
       .sample--lcd .clock {
         gap: 3px;
-        border: 1px solid var(--clock-accent, #79926a);
+        --surface-width: 1px;
+        --surface-border: var(--clock-accent, #79926a);
         border-radius: 5px;
-        background: linear-gradient(155deg, #25362a, #18241b);
-        box-shadow: inset 0 0 0 2px #0d160f, inset 0 0 10px #101a12;
+        --surface-background: linear-gradient(155deg, #25362a, #18241b);
+        --surface-shadow: inset 0 0 0 2px #0d160f, inset 0 0 10px #101a12;
       }
 
       .sample--lcd .time,
@@ -271,7 +345,7 @@
       }
 
       .sample--lcd .sep {
-        color: var(--clock-accent, #91b17c);
+        --separator-color: var(--clock-accent, #91b17c);
       }
 
       .sample--lcd .date {
@@ -283,9 +357,11 @@
       .sample--hud .clock {
         align-items: flex-start;
         gap: 4px;
-        border: 1px solid var(--clock-border-soft, #377894);
-        border-inline-start: 3px solid var(--clock-accent, #62d7ff);
-        background: linear-gradient(135deg, #102738f2, #06121de8);
+        --surface-width: 1px;
+        --surface-border: var(--clock-border-soft, #377894);
+        --surface-left: 3px;
+        --surface-leading-border: var(--clock-accent, #62d7ff);
+        --surface-background: linear-gradient(135deg, #102738f2, #06121de8);
       }
 
       .sample--hud .time {
@@ -295,7 +371,7 @@
       }
 
       .sample--hud .sep {
-        color: var(--clock-accent, #62d7ff);
+        --separator-color: var(--clock-accent, #62d7ff);
       }
 
       .sample--hud .date {
@@ -309,9 +385,11 @@
 
       .sample--classic .clock {
         padding: 7px 15px 9px;
-        border-block: 1px solid var(--clock-accent, #b98862);
+        --surface-top: 1px;
+        --surface-bottom: 1px;
+        --surface-border: var(--clock-accent, #b98862);
         color: var(--clock-primary, #f8ebd8);
-        background: linear-gradient(90deg, #281c1c, #39271f 50%, #281c1c);
+        --surface-background: linear-gradient(90deg, #281c1c, #39271f 50%, #281c1c);
       }
 
       .sample--classic .time {
@@ -323,7 +401,7 @@
 
       .sample--classic .sep {
         margin-inline: 0.04em;
-        color: var(--clock-accent, #d3a582);
+        --separator-color: var(--clock-accent, #d3a582);
       }
 
       .sample--classic .date {
@@ -337,9 +415,10 @@
         flex-direction: row;
         gap: 8px;
         padding: 6px 10px;
-        border: 1px solid var(--clock-border-soft, #697993);
+        --surface-width: 1px;
+        --surface-border: var(--clock-border-soft, #697993);
         border-radius: 999px;
-        background: #141b29f2;
+        --surface-background: #141b29f2;
       }
 
       .sample--ticker .time,
@@ -354,7 +433,7 @@
       }
 
       .sample--ticker .sep {
-        color: var(--clock-accent, #c4a7fe);
+        --separator-color: var(--clock-accent, #c4a7fe);
       }
 
       .sample--ticker .date {
@@ -366,12 +445,14 @@
       .sample--segment .clock {
         gap: 5px;
         padding: 9px 11px;
-        border: 1px solid var(--clock-border-soft, #90413f);
+        --surface-width: 1px;
+        --surface-border: var(--clock-border-soft, #90413f);
         border-radius: 5px;
-        background: #1f1013;
+        --surface-background: #1f1013;
       }
 
       .sample--segment .time {
+        color: var(--clock-primary, #ff796d);
         align-items: center;
         gap: 0.08em;
         font-size: var(--time-size, 40px);
@@ -383,7 +464,7 @@
       }
 
       .sample--segment .sep {
-        color: var(--clock-primary, #ff796d);
+        --separator-color: var(--clock-primary, #ff796d);
       }
 
       .sample--segment .date {
@@ -398,7 +479,7 @@
         height: 0.92em;
         margin-inline: 0.035em;
         color: transparent;
-        --lit: var(--clock-primary, #ff796d);
+        --lit: var(--custom-time-color, var(--clock-primary, #ff796d));
         --unlit: #41232a;
         background:
           linear-gradient(var(--a, var(--unlit)) 0 0) 50% 0 / 66% 10%,
@@ -444,8 +525,9 @@
         align-items: stretch;
         gap: 4px;
         padding: 6px 12px 9px;
-        border-bottom: 3px solid var(--clock-accent, #aa83fa);
-        background: #211932ed;
+        --surface-bottom: 3px;
+        --surface-border: var(--clock-accent, #aa83fa);
+        --surface-background: #211932ed;
         font-family: system-ui, sans-serif;
         text-align: center;
       }
@@ -468,11 +550,11 @@
 
       .sample--station .clock {
         flex-direction: row;
-        overflow: hidden;
         padding: 0;
-        border: 1px solid var(--clock-accent, #ffcc66);
+        --surface-width: 1px;
+        --surface-border: var(--clock-accent, #ffcc66);
         border-radius: 3px;
-        background: #171717;
+        --surface-background: #171717;
         font-family: system-ui, sans-serif;
       }
 
@@ -489,16 +571,20 @@
         display: grid;
         align-items: center;
         padding-inline: 0.38em;
-        background: var(--clock-secondary, #ffda84);
-        color: #171717;
+        --surface-background: var(--clock-secondary, #ffda84);
+        color: var(--clock-ink, #171717);
         --number-spacing: 0px;
+        border-start-start-radius: 2px;
+        border-end-start-radius: 2px;
       }
 
       .sample--film .clock {
         gap: 3px;
         padding: 8px 20px;
-        border-block: 1px solid var(--clock-accent, #a3a3a3);
-        background:
+        --surface-top: 1px;
+        --surface-bottom: 1px;
+        --surface-border: var(--clock-accent, #a3a3a3);
+        --surface-background:
           repeating-linear-gradient(#ffffff88 0 4px, transparent 4px 9px) left 5px center / 5px calc(100% - 8px) no-repeat,
           repeating-linear-gradient(#ffffff88 0 4px, transparent 4px 9px) right 5px center / 5px calc(100% - 8px) no-repeat,
           #18191d;
@@ -517,9 +603,10 @@
       .sample--arch .clock {
         gap: 3px;
         padding: 13px 13px 7px;
-        border: 1px solid var(--clock-accent, #54b6a8);
+        --surface-width: 1px;
+        --surface-border: var(--clock-accent, #54b6a8);
         border-radius: 50% 50% 8px 8px / 55% 55% 8px 8px;
-        background: radial-gradient(ellipse at top, #24463e, #102622);
+        --surface-background: radial-gradient(ellipse at top, #24463e, #102622);
         font-family: Georgia, serif;
       }
 
@@ -535,11 +622,161 @@
         font-variant-caps: all-small-caps;
       }
 
+      .sample--edge .clock {
+        align-items: flex-start;
+        gap: 4px;
+        padding: 6px 12px 7px 9px;
+        --surface-left: 3px;
+        --surface-leading-border: var(--clock-accent, #79b4ff);
+        --surface-background: linear-gradient(90deg, #101722f5, #101722d9);
+        font-family: system-ui, sans-serif;
+      }
+
+      .sample--edge .time {
+        color: var(--clock-primary, #f5f8ff);
+        --number-spacing: 0px;
+      }
+
+      .sample--edge .date {
+        color: var(--clock-secondary, #c2cddf);
+        font-weight: 500;
+      }
+
+      .sample--paper .clock {
+        align-items: stretch;
+        gap: 4px;
+        padding: 6px 10px 8px;
+        --surface-width: 1px;
+        --surface-border: var(--clock-accent, #b98b51);
+        border-radius: 2px;
+        --surface-background: var(--clock-secondary, #f5e9d3);
+        --surface-shadow: 0 2px 5px #0005;
+        color: var(--clock-ink, #27211c);
+        font-family: Georgia, serif;
+        text-align: center;
+      }
+
+      .sample--paper .time {
+        justify-content: center;
+        font-weight: 400;
+        --number-spacing: 0px;
+      }
+
+      .sample--paper .date {
+        order: -1;
+        padding-bottom: 0.14em;
+        border-bottom: 1px solid var(--custom-date-color, currentColor);
+        color: var(--clock-ink-muted, #27211c);
+        font-weight: 400;
+        --number-spacing: 0px;
+      }
+
+      .sample--stack .clock {
+        gap: 5px;
+        padding: 8px 9px;
+        --surface-width: 1px;
+        --surface-border: var(--clock-border-soft, #3e7067);
+        border-radius: 8px;
+        --surface-background: #101c1d;
+        font-family: "Share Tech Mono", Consolas, monospace;
+      }
+
+      .sample--stack .time {
+        flex-direction: column;
+        align-items: center;
+        color: var(--clock-primary, #b0ffdf);
+        --number-spacing: 0px;
+      }
+
+      .sample--stack .time > [data-role="minute"] {
+        padding-top: 0.05em;
+        border-top: 1px solid var(--clock-border-soft, #3e7067);
+      }
+
+      .sample--stack .seconds {
+        margin-top: 0.18em;
+        color: var(--clock-secondary, #daf7eb);
+        font-size: 0.55em;
+      }
+
+      /* 区切りは行分けで示し、読み上げ用の時刻にはコロンを残す。 */
+      .sample--stack .sep {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+
+      .sample--stack .date {
+        color: var(--clock-secondary, #daf7eb);
+        font-weight: 400;
+        --number-spacing: 0px;
+      }
+
+      .sample--capsule .clock {
+        gap: 4px;
+        padding: 7px 14px;
+        --surface-width: 1px;
+        --surface-border: var(--clock-accent, #e467b8);
+        border-radius: 999px;
+        --surface-background: #26152a;
+        --surface-shadow: inset 0 0 8px var(--clock-border-soft, #e467b85c), 0 2px 8px #0006;
+        font-family: system-ui, sans-serif;
+      }
+
+      .sample--capsule .time {
+        color: var(--clock-primary, #ffc0e7);
+        --number-spacing: 0px;
+      }
+
+      .sample--capsule .date {
+        color: var(--clock-secondary, #f9e1f2);
+        font-weight: 500;
+        --number-spacing: 0px;
+      }
+
+      .sample--dot-panel .clock {
+        align-items: flex-start;
+        gap: 5px;
+        padding: 7px 9px 6px;
+        --surface-width: 2px;
+        --surface-border: var(--clock-accent, #77b648);
+        --surface-background: radial-gradient(#ffffff1c 1px, transparent 1px) 0 0 / 4px 4px, #131a11;
+        --surface-shadow: 2px 2px 0 #080c07;
+        font-family: Consolas, "Courier New", monospace;
+      }
+
+      .sample--dot-panel .time {
+        color: var(--clock-primary, #c7f477);
+        --number-spacing: 0px;
+      }
+
+      .sample--dot-panel .date {
+        align-self: stretch;
+        position: relative;
+        padding-top: 0.2em;
+        border-top: 1px solid transparent;
+        color: var(--clock-secondary, #e9fbc5);
+        --number-spacing: 0px;
+      }
+
+      .sample--dot-panel .date::before {
+        content: "";
+        position: absolute;
+        inset: -1px 0 auto;
+        border-top: 1px dotted var(--clock-accent, #77b648);
+        opacity: var(--frame-opacity, 1);
+      }
+
+      /* 明るい札や案内板では、同じ配色の濃い文字色を使う。 */
       [data-palette="ember"] {
         --clock-primary: #ffad82;
         --clock-secondary: #ffded1;
         --clock-accent: #ef7857;
         --clock-border-soft: #ef78578c;
+        --clock-ink: #692d1f;
+        --clock-ink-muted: #854634;
       }
 
       [data-palette="ice"] {
@@ -547,6 +784,8 @@
         --clock-secondary: #e0f4ff;
         --clock-accent: #60a7e0;
         --clock-border-soft: #60a7e08c;
+        --clock-ink: #153f60;
+        --clock-ink-muted: #315a78;
       }
 
       [data-palette="mint"] {
@@ -554,6 +793,8 @@
         --clock-secondary: #d9f8e7;
         --clock-accent: #55b88d;
         --clock-border-soft: #55b88d8c;
+        --clock-ink: #164c34;
+        --clock-ink-muted: #35634e;
       }
 
       [data-palette="silver"] {
@@ -561,6 +802,8 @@
         --clock-secondary: #d6dbe4;
         --clock-accent: #a1adbd;
         --clock-border-soft: #a1adbd8c;
+        --clock-ink: #252d3b;
+        --clock-ink-muted: #485565;
       }
 
       [data-palette="gold"] {
@@ -568,6 +811,8 @@
         --clock-secondary: #fff0af;
         --clock-accent: #d6a133;
         --clock-border-soft: #d6a1338c;
+        --clock-ink: #5c380e;
+        --clock-ink-muted: #755222;
       }
 
       [data-palette="lime"] {
@@ -575,6 +820,8 @@
         --clock-secondary: #e9fbc5;
         --clock-accent: #8fc044;
         --clock-border-soft: #8fc0448c;
+        --clock-ink: #3a4c12;
+        --clock-ink-muted: #53662a;
       }
 
       [data-palette="turquoise"] {
@@ -582,6 +829,8 @@
         --clock-secondary: #c5f8f2;
         --clock-accent: #35bdaf;
         --clock-border-soft: #35bdaf8c;
+        --clock-ink: #144745;
+        --clock-ink-muted: #336663;
       }
 
       [data-palette="sapphire"] {
@@ -589,6 +838,8 @@
         --clock-secondary: #dce6ff;
         --clock-accent: #708fe9;
         --clock-border-soft: #708fe98c;
+        --clock-ink: #253d78;
+        --clock-ink-muted: #445b90;
       }
 
       [data-palette="lavender"] {
@@ -596,6 +847,8 @@
         --clock-secondary: #eedfff;
         --clock-accent: #ad80e7;
         --clock-border-soft: #ad80e78c;
+        --clock-ink: #513071;
+        --clock-ink-muted: #694e83;
       }
 
       [data-palette="magenta"] {
@@ -603,6 +856,8 @@
         --clock-secondary: #ffdef3;
         --clock-accent: #de67b3;
         --clock-border-soft: #de67b38c;
+        --clock-ink: #662454;
+        --clock-ink-muted: #83436d;
       }
 
       [data-palette="ruby"] {
@@ -610,6 +865,8 @@
         --clock-secondary: #ffd7dc;
         --clock-accent: #e45e70;
         --clock-border-soft: #e45e708c;
+        --clock-ink: #681c2e;
+        --clock-ink-muted: #833d4e;
       }
 
       [data-palette="ivory"] {
@@ -617,6 +874,8 @@
         --clock-secondary: #f6e3be;
         --clock-accent: #c8ae7f;
         --clock-border-soft: #c8ae7f8c;
+        --clock-ink: #27211c;
+        --clock-ink-muted: #553c2d;
       }
 
       #menu-trigger,
@@ -782,9 +1041,13 @@
 
       .menu-items,
       .style-options,
-      .palette-options,
-      .preset-options {
+      .palette-options {
         grid-template-columns: repeat(auto-fit, minmax(min(100%, 148px), 1fr));
+      }
+
+      .preset-options {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 164px), 1fr));
+        gap: 10px;
       }
 
       .menu-items button {
@@ -876,6 +1139,10 @@
         min-width: 0;
       }
 
+      .opacity-field label {
+        flex: 0 0 5em;
+      }
+
       .opacity-field output {
         min-width: 5ch;
         padding: 4px 6px;
@@ -906,13 +1173,26 @@
         background: #10151e;
       }
 
+      .size-field input[type="color"] {
+        width: 36px;
+        height: 30px;
+        padding: 2px;
+        cursor: pointer;
+      }
+
+      .size-field input[data-color-hex] {
+        width: 9ch;
+        color: inherit;
+        font-family: Consolas, monospace;
+      }
+
       .settings-preview {
         position: relative;
         flex: none;
         height: min(104px, 28vh);
         margin: 0 var(--ui-gutter) var(--ui-gutter);
         overflow: hidden;
-        background: repeating-conic-gradient(#1e2634 0% 25%, #242d3d 0% 50%) 0 0 / 24px 24px;
+        background: var(--preview-background, repeating-conic-gradient(#1e2634 0% 25%, #242d3d 0% 50%) 0 0 / 24px 24px);
         border: 1px solid var(--ui-line);
         border-radius: 11px;
       }
@@ -929,6 +1209,11 @@
         height: min(68px, 24vh);
       }
 
+      .settings[data-view="preset"] .settings-preview {
+        --preview-background: linear-gradient(145deg, #253146, #151d2a);
+        height: min(80px, 22vh);
+      }
+
       body[data-preview-background] .settings-preview {
         background: center / cover no-repeat var(--preview-image);
       }
@@ -943,8 +1228,7 @@
       }
 
       .style-option:has(:checked),
-      .palette-option:has(:checked),
-      .settings .preset-option[aria-pressed="true"] {
+      .palette-option:has(:checked) {
         border-color: #ffd28e85;
         background: #ffd28e0c;
       }
@@ -997,21 +1281,68 @@
 
       .settings .preset-option {
         display: grid;
-        grid-template-rows: auto auto auto 1fr;
-        gap: 4px;
-        padding: 8px;
-        border-radius: 10px;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto 1fr;
+        padding: 0;
+        border-radius: 12px;
+        background: #1b2330;
         text-align: left;
       }
 
-      .preset-option .sample {
-        justify-self: center;
-        align-self: center;
-        margin-top: 4px;
+      .settings .preset-option:hover {
+        border-color: #ffffff4d;
+        background: #253143;
       }
 
-      #preset-undo {
-        margin-bottom: 8px;
+      .settings .preset-option[aria-pressed="true"] {
+        border-color: var(--ui-accent);
+        background: #2b2b33;
+      }
+
+      .preset-visual {
+        position: relative;
+        display: block;
+        height: 70px;
+        overflow: hidden;
+        border-radius: 11px 11px 0 0;
+        background: radial-gradient(ellipse at 50% 0%, #2d3a50, #131b28 72%);
+      }
+
+      .preset-visual .clock {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: max-content;
+        transform: translate(-50%, -50%) scale(var(--preset-scale, 0));
+      }
+
+      .preset-option[aria-pressed="true"] .preset-visual::after {
+        content: "";
+        position: absolute;
+        top: 9px;
+        right: 10px;
+        width: 9px;
+        height: 5px;
+        border: solid var(--ui-accent);
+        border-width: 0 0 2px 2px;
+        transform: rotate(-45deg);
+      }
+
+      .preset-copy {
+        display: grid;
+        align-content: start;
+        gap: 3px;
+        padding: 8px 10px 10px;
+        line-height: 1.35;
+      }
+
+      .settings:not([data-view="preset"]) #preset-undo {
+        display: none;
+      }
+
+      .settings #preset-undo {
+        padding-inline: 8px;
+        white-space: nowrap;
       }
 
       .settings-actions:not([hidden]) {
@@ -1042,6 +1373,23 @@
         resize: vertical;
       }
 
+      #transfer-json {
+        font-family: Consolas, "Courier New", monospace;
+      }
+
+      .transfer-file-actions {
+        margin-top: 8px;
+      }
+
+      .transfer-file-actions summary {
+        cursor: pointer;
+      }
+
+      .transfer-file-actions .settings-actions {
+        margin-top: 8px;
+      }
+
+      #transfer-status:empty,
       #custom-preset-status:empty {
         margin: 0;
       }
@@ -1176,6 +1524,7 @@
           <button type="button" id="settings-back" class="icon-button" aria-label="設定一覧に戻る" hidden>‹</button>
           <h2 id="settings-title">時計の設定</h2>
           <button type="button" id="custom-preset-add" class="primary-button" aria-label="カスタムプリセットを追加" hidden>追加</button>
+          <button type="button" id="preset-undo" aria-label="プリセット適用前に戻す" hidden>元に戻す</button>
           <button type="button" id="settings-close" class="icon-button" aria-label="閉じる">×</button>
         </header>
 
@@ -1190,7 +1539,7 @@
                 <span class="menu-label">透過度</span><span class="menu-value" id="current-opacity"></span>
               </button>
               <button type="button" data-open="size">
-                <span class="menu-label">文字サイズ</span><span class="menu-value" id="current-size"></span>
+                <span class="menu-label">文字サイズ・色</span><span class="menu-value" id="current-size"></span>
               </button>
               <button type="button" data-open="style">
                 <span class="menu-label">スタイル</span><span class="menu-value" id="current-style"></span>
@@ -1230,11 +1579,19 @@
           </section>
 
           <section data-view="opacity" hidden>
-            <div class="opacity-field">
-              <label for="transparency">透過度</label>
-              <input type="range" id="transparency" />
-              <output for="transparency" id="transparency-value"></output>
+            <div class="size-fields">
+              <div class="opacity-field">
+                <label for="text-transparency">文字</label>
+                <input type="range" id="text-transparency" aria-describedby="transparency-note" />
+                <output for="text-transparency" id="text-transparency-value"></output>
+              </div>
+              <div class="opacity-field">
+                <label for="frame-transparency">枠・背景</label>
+                <input type="range" id="frame-transparency" aria-describedby="transparency-note" />
+                <output for="frame-transparency" id="frame-transparency-value"></output>
+              </div>
             </div>
+            <p class="settings-note" id="transparency-note">100%で見えなくなります。LEDの数字や横並びミニマルの区切り線は文字に含みます。フラップの板やドットパネルの点線は枠・背景に含みます。</p>
           </section>
 
           <section data-view="size" hidden>
@@ -1249,7 +1606,20 @@
                 <input type="number" id="time-size" />
                 <button type="button" data-reset="timeSize" aria-label="時刻サイズをデフォルトに戻す">デフォルトに戻す</button>
               </div>
+              <div class="size-field">
+                <label for="time-color">時刻の色</label>
+                <input type="color" id="time-color" />
+                <input type="text" id="time-color-hex" data-color-hex maxlength="7" pattern="#?[0-9A-Fa-f]{6}" required spellcheck="false" aria-label="時刻の色コード" title="6桁の16進カラーコード（例 #FFB64C）" />
+                <button type="button" data-reset="timeColor" aria-label="時刻の色を既定色に戻す">既定色に戻す</button>
+              </div>
+              <div class="size-field">
+                <label for="date-color">日付の色</label>
+                <input type="color" id="date-color" />
+                <input type="text" id="date-color-hex" data-color-hex maxlength="7" pattern="#?[0-9A-Fa-f]{6}" required spellcheck="false" aria-label="日付の色コード" title="6桁の16進カラーコード（例 #F0C080）" />
+                <button type="button" data-reset="dateColor" aria-label="日付の色を既定色に戻す">既定色に戻す</button>
+              </div>
             </div>
+            <p class="settings-note">個別の色は、色のプリセットを選び直すとその配色に戻ります。</p>
             <label class="display-option">
               ソース内に収める
               <input type="checkbox" id="fit-clock" />
@@ -1262,12 +1632,12 @@
           </section>
 
           <section data-view="palette" hidden>
+            <p class="settings-note" id="palette-status" role="status" hidden>文字色を個別に設定中です。色を選ぶと、時刻・日付・枠の色をまとめて適用します。</p>
             <div class="palette-options" id="palette-options" role="radiogroup" aria-labelledby="settings-title"></div>
-            <button type="button" id="palette-reset">デフォルトに戻す</button>
+            <button type="button" id="palette-reset">スタイルの既定色に戻す</button>
           </section>
 
           <section data-view="preset" hidden>
-            <button type="button" id="preset-undo" hidden>プリセット適用前に戻す</button>
             <div class="preset-options" id="preset-options" role="group" aria-labelledby="settings-title"></div>
           </section>
 
@@ -1296,13 +1666,23 @@
 
           <section data-view="transfer" hidden>
             <div class="settings-actions">
-              <button type="button" id="settings-export">設定をエクスポート</button>
-              <label for="settings-import-file">インポートするJSONファイル</label>
-              <input type="file" id="settings-import-file" accept=".json,application/json" aria-describedby="import-note" />
-              <p class="settings-note" id="import-note">インポートすると、現在の設定とカスタムプリセットがファイルの内容に置き換わります。</p>
-              <button type="button" id="settings-import" disabled>設定をインポート</button>
+              <button type="button" id="settings-export-text">設定JSONを表示して選択</button>
+              <label for="transfer-json">設定JSON</label>
+              <p class="settings-note" id="transfer-json-note">書き出すときは、表示したJSONを Ctrl+C でコピーします。読み込むときは、ここにJSONを貼り付けます。</p>
+              <textarea id="transfer-json" rows="6" spellcheck="false" autocapitalize="off" aria-describedby="transfer-json-note import-note"></textarea>
+              <p class="settings-note" id="import-note">インポートすると、現在の設定とカスタムプリセットが読み込んだ内容に置き換わります。</p>
+              <button type="button" id="settings-import-text" disabled>貼り付けたJSONをインポート</button>
             </div>
             <p class="settings-note" id="transfer-status" role="status"></p>
+            <details class="transfer-file-actions">
+              <summary>JSONファイルで操作</summary>
+              <div class="settings-actions">
+                <button type="button" id="settings-export">JSONファイルをダウンロード</button>
+                <label for="settings-import-file">インポートするJSONファイル</label>
+                <input type="file" id="settings-import-file" accept=".json,application/json" aria-describedby="import-note" />
+                <button type="button" id="settings-import" disabled>JSONファイルをインポート</button>
+              </div>
+            </details>
           </section>
         </div>
       </div>
@@ -1340,6 +1720,11 @@
         { id: "station", label: "駅案内板", timeSize: 34, rank: 12, note: "鉄道・交通シミュレーション" },
         { id: "film", label: "フィルム", timeSize: 42, rank: 13, note: "映画の同時視聴・写真配信" },
         { id: "arch", label: "アーチ", timeSize: 44, rank: 14, note: "箱庭ゲーム・のんびりした雑談" },
+        { id: "edge", label: "サイドライン", timeSize: 38, rank: 4.5, note: "画面の端・資料共有" },
+        { id: "paper", label: "紙札", timeSize: 42, rank: 10.5, note: "手元カメラ・イラスト制作" },
+        { id: "stack", label: "縦積み", timeSize: 48, rank: 14.5, note: "細いサイドバー・縦型配信" },
+        { id: "capsule", label: "ネオンカプセル", timeSize: 38, rank: 15, note: "音楽・夜の雑談" },
+        { id: "dot-panel", label: "ドットパネル", timeSize: 40, rank: 9.5, note: "ドット絵ゲーム・レトロPC" },
       ];
       const PALETTES = [
         { id: "ember", label: "コーラル" },
@@ -1356,14 +1741,146 @@
         { id: "ivory", label: "アイボリー" },
       ];
       const PRESETS = [
-        { label: "ゲーム全般", appearance: { style: "ticker", palette: "silver", timeSize: 32, dateSize: 18, showSeconds: false, transparency: 10 } },
-        { label: "対戦ゲーム", appearance: { style: "digital", palette: "gold", timeSize: 42, dateSize: 20, showSeconds: false, transparency: 0 } },
-        { label: "FPS・SF", appearance: { style: "hud", palette: "ice", timeSize: 36, dateSize: 16, showSeconds: false, transparency: 10 } },
-        { label: "RTA・アーケード", appearance: { style: "segment", palette: "ruby", timeSize: 40, dateSize: 18, showSeconds: true, transparency: 0 } },
-        { label: "レトロゲーム", appearance: { style: "lcd", palette: "lime", timeSize: 38, dateSize: 20, showSeconds: true, transparency: 0 } },
-        { label: "雑談・作業配信", appearance: { style: "panel", palette: "ember", timeSize: 38, dateSize: 20, showSeconds: false, transparency: 10 } },
-        { label: "ファンタジー・朗読", appearance: { style: "classic", palette: "ivory", timeSize: 44, dateSize: 20, showSeconds: false, transparency: 10 } },
-        { label: "カメラ・風景", appearance: { style: "caption", palette: "silver", timeSize: 40, dateSize: 18, showSeconds: false, transparency: 0 } },
+        {
+          label: "ゲーム全般", note: "画面の隅に置く横長表示",
+          appearance: {
+            ...paletteSettings("silver"), style: "ticker", timeSize: 32, dateSize: 16, showSeconds: false,
+            textTransparency: 0, frameTransparency: 40,
+          },
+        },
+        {
+          label: "ゲーム画面の細い余白", note: "ミニマップや字幕の横に",
+          appearance: {
+            ...paletteSettings("silver"), style: "ticker", timeSize: 28, dateSize: 13, showSeconds: false,
+            textTransparency: 0, frameTransparency: 60,
+          },
+        },
+        {
+          label: "対戦ゲーム", note: "動く映像で読みやすい黒地",
+          appearance: {
+            ...paletteSettings("gold"), style: "digital", timeSize: 44, dateSize: 20, showSeconds: false,
+            textTransparency: 0, frameTransparency: 0,
+          },
+        },
+        {
+          label: "明るい屋外マップ", note: "雪原・砂漠・白いメニューに",
+          appearance: {
+            ...paletteSettings("ice"), style: "digital", timeSize: 40, dateSize: 17, showSeconds: false,
+            textTransparency: 0, frameTransparency: 0,
+          },
+        },
+        {
+          label: "大会・対戦の待機画面", note: "試合間に日付と時刻を大きく",
+          appearance: {
+            ...paletteSettings("sapphire"), style: "headline", timeSize: 52, dateSize: 22, showSeconds: true,
+            textTransparency: 0, frameTransparency: 0,
+          },
+        },
+        {
+          label: "資料共有", note: "資料の端に沿う縦ライン",
+          appearance: {
+            ...paletteSettings("ice"), style: "edge", timeSize: 34, dateSize: 17, showSeconds: false,
+            textTransparency: 0, frameTransparency: 20,
+          },
+        },
+        {
+          label: "縦型配信", note: "細い画面に時と分を縦並び",
+          appearance: {
+            ...paletteSettings("mint"), style: "stack", timeSize: 52, dateSize: 13, showSeconds: false,
+            textTransparency: 0, frameTransparency: 20,
+          },
+        },
+        {
+          label: "FPS・SF", note: "青い罫線と透けるHUD風の枠",
+          appearance: {
+            ...paletteSettings("ice"), style: "hud", timeSize: 36, dateSize: 16, showSeconds: false,
+            textTransparency: 0, frameTransparency: 40,
+          },
+        },
+        {
+          label: "ホラー・暗所探索", note: "暗い場面に小さな暖色表示",
+          appearance: {
+            ...paletteSettings("ember"), style: "nixie", timeSize: 32, dateSize: 14, showSeconds: false,
+            textTransparency: 10, frameTransparency: 50,
+          },
+        },
+        {
+          label: "RTA・アーケード", note: "赤いLEDで秒まで表示",
+          appearance: {
+            ...paletteSettings("ruby"), style: "segment", timeSize: 40, dateSize: 17, showSeconds: true,
+            textTransparency: 0, frameTransparency: 0,
+          },
+        },
+        {
+          label: "レトロゲーム", note: "携帯ゲーム機風の液晶",
+          appearance: {
+            ...paletteSettings("lime"), style: "lcd", timeSize: 36, dateSize: 18, showSeconds: true,
+            textTransparency: 0, frameTransparency: 0,
+          },
+        },
+        {
+          label: "ドット絵ゲーム", note: "ピクセルアートに合う点模様",
+          appearance: {
+            ...paletteSettings("lime"), style: "dot-panel", timeSize: 38, dateSize: 16, showSeconds: false,
+            textTransparency: 0, frameTransparency: 10,
+          },
+        },
+        {
+          label: "農場・街づくり", note: "箱庭に合う緑のアーチ",
+          appearance: {
+            ...paletteSettings("mint"), style: "arch", timeSize: 38, dateSize: 17, showSeconds: false,
+            textTransparency: 0, frameTransparency: 20,
+          },
+        },
+        {
+          label: "鉄道・物流シム", note: "路線図の脇に置く案内板",
+          appearance: {
+            ...paletteSettings("gold"), style: "station", timeSize: 34, dateSize: 16, showSeconds: true,
+            textTransparency: 0, frameTransparency: 10,
+          },
+        },
+        {
+          label: "雑談・作業配信", note: "暖色の文字と透ける背景",
+          appearance: {
+            ...paletteSettings("ember"), style: "panel", timeSize: 38, dateSize: 19, showSeconds: false,
+            textTransparency: 0, frameTransparency: 30,
+          },
+        },
+        {
+          label: "夜の雑談・音楽", note: "暗い画面に映える丸いネオン枠",
+          appearance: {
+            ...paletteSettings("magenta"), style: "capsule", timeSize: 38, dateSize: 16, showSeconds: false,
+            textTransparency: 0, frameTransparency: 20,
+          },
+        },
+        {
+          label: "ファンタジー・朗読", note: "古書風の文字と茶色の地",
+          appearance: {
+            ...paletteSettings("ivory"), style: "classic", timeSize: 44, dateSize: 20, showSeconds: false,
+            textTransparency: 0, frameTransparency: 20,
+          },
+        },
+        {
+          label: "ストーリー・ムービー", note: "会話シーンに重ねる縁取り文字",
+          appearance: {
+            ...paletteSettings("silver"), style: "caption", timeSize: 34, dateSize: 15, showSeconds: false,
+            textTransparency: 0, frameTransparency: 100,
+          },
+        },
+        {
+          label: "カメラ・風景", note: "風景を隠しにくい明るい文字",
+          appearance: {
+            ...paletteSettings("silver"), style: "caption", timeSize: 42, dateSize: 18, showSeconds: false,
+            textTransparency: 0, frameTransparency: 100,
+          },
+        },
+        {
+          label: "手元カメラ・制作", note: "明るい机や画材に合う紙札",
+          appearance: {
+            ...paletteSettings("ivory"), style: "paper", timeSize: 40, dateSize: 17, showSeconds: false,
+            textTransparency: 0, frameTransparency: 0,
+          },
+        },
       ];
       const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
       // OBSではローカルHTML間で保存領域を共有するため、パス単位で分離する。
@@ -1373,26 +1890,44 @@
       const STORAGE_KEY = "clock-overlay-nixie:settings:v2:" + JSON.stringify([location.pathname, instance]);
       // サイズのnullは既定値に追従する。プリセットの数値はスタイル変更後も維持する。
       const DEFAULTS = {
-        style: "panel", palette: null, transparency: 0, dateSize: null,
+        ...paletteSettings(null), style: "panel", textTransparency: 0, frameTransparency: 0, dateSize: null,
         timeSize: null, showSeconds: false, fitClock: true, yearDigits: 0,
       };
       const DEFAULT_DATE_SIZE = 24;
       const SIZE_LIMITS = { min: 1, max: 512, step: 1 };
       const TRANSPARENCY_LIMITS = { min: 0, max: 100, step: 10 };
       const BACKGROUND_HOLD_MS = 10000;
-      const PRESET_FIELDS = ["style", "palette", "transparency", "dateSize", "timeSize", "showSeconds"];
+      const LAYER_SETTINGS = ["textTransparency", "frameTransparency", "timeColor", "dateColor"];
+      const PRESET_FIELDS = ["style", "palette", "dateSize", "timeSize", "showSeconds", ...LAYER_SETTINGS];
       const BACKUP_FORMAT = "clock-overlay-settings";
-      const BACKUP_VERSION = 1;
+      const BACKUP_VERSION = 2;
+      const LEGACY_BACKUP_VERSION = 1;
+
+      // 配色を選ぶ操作では、文字ごとの上書きも解除して配色全体を適用する。
+      function paletteSettings(palette) {
+        return { palette, timeColor: null, dateColor: null };
+      }
 
       function validNumber(value, { min, max, step }) {
         return Number.isInteger(value) && value >= min && value <= max && (value - min) % step === 0;
       }
 
+      function normalizeColor(value) {
+        return typeof value === "string" && /^#?[0-9a-f]{6}$/i.test(value)
+          ? "#" + value.replace(/^#/, "").toLowerCase()
+          : null;
+      }
+
       function normalizeSettings(saved) {
+        // 旧設定の透過度は、文字と枠・背景の初期値として引き継ぐ。
+        const legacyTransparency = validNumber(saved.transparency, TRANSPARENCY_LIMITS) ? saved.transparency : 0;
         return {
           style: STYLES.some(({ id }) => id === saved.style) ? saved.style : DEFAULTS.style,
           palette: PALETTES.some(({ id }) => id === saved.palette) ? saved.palette : DEFAULTS.palette,
-          transparency: validNumber(saved.transparency, TRANSPARENCY_LIMITS) ? saved.transparency : DEFAULTS.transparency,
+          textTransparency: validNumber(saved.textTransparency, TRANSPARENCY_LIMITS) ? saved.textTransparency : legacyTransparency,
+          frameTransparency: validNumber(saved.frameTransparency, TRANSPARENCY_LIMITS) ? saved.frameTransparency : legacyTransparency,
+          timeColor: normalizeColor(saved.timeColor),
+          dateColor: normalizeColor(saved.dateColor),
           dateSize: validNumber(saved.dateSize, SIZE_LIMITS) ? saved.dateSize : DEFAULTS.dateSize,
           timeSize: validNumber(saved.timeSize, SIZE_LIMITS) ? saved.timeSize : DEFAULTS.timeSize,
           showSeconds: typeof saved.showSeconds === "boolean" ? saved.showSeconds : DEFAULTS.showSeconds,
@@ -1401,22 +1936,27 @@
         };
       }
 
-      function isCompleteSettings(value) {
+      function isCompleteSettings(value, version) {
         if (!value || typeof value !== "object" || Array.isArray(value)) return false;
         const normalized = normalizeSettings(value);
+        const hasLayerSettings = LAYER_SETTINGS.some((key) => Object.hasOwn(value, key));
+        const legacy = version === LEGACY_BACKUP_VERSION || (version === undefined && !hasLayerSettings);
+        if (legacy && (hasLayerSettings || !validNumber(value.transparency, TRANSPARENCY_LIMITS))) return false;
         // 西暦表示の追加前に保存した設定も読み込めるようにする。
         return Object.keys(normalized).every((key) =>
-          (key === "yearDigits" && !Object.hasOwn(value, key)) || value[key] === normalized[key]);
+          (legacy && LAYER_SETTINGS.includes(key)) ||
+          (key === "yearDigits" && !Object.hasOwn(value, key)) ||
+          value[key] === normalized[key]);
       }
 
-      function validCustomPresets(presets) {
+      function validCustomPresets(presets, version) {
         if (!Array.isArray(presets)) return false;
         const names = new Set();
         return presets.every((preset) => {
           if (!preset || typeof preset.name !== "string" || !preset.name ||
               preset.name.length > 80 || preset.name.trim() !== preset.name ||
               (Object.hasOwn(preset, "note") && (typeof preset.note !== "string" || preset.note.length > 500)) ||
-              names.has(preset.name) || !isCompleteSettings(preset.settings)) return false;
+              names.has(preset.name) || !isCompleteSettings(preset.settings, version)) return false;
           names.add(preset.name);
           return true;
         });
@@ -1490,17 +2030,38 @@
       const fitClock = document.getElementById("fit-clock");
       const fitStatus = document.getElementById("fit-status");
       const saveStatus = document.getElementById("save-status");
-      const transparency = document.getElementById("transparency");
-      const transparencyValue = document.getElementById("transparency-value");
+      const transparencyControls = {
+        textTransparency: {
+          input: document.getElementById("text-transparency"),
+          output: document.getElementById("text-transparency-value"),
+        },
+        frameTransparency: {
+          input: document.getElementById("frame-transparency"),
+          output: document.getElementById("frame-transparency-value"),
+        },
+      };
       const sizeInputs = {
         dateSize: document.getElementById("date-size"),
         timeSize: document.getElementById("time-size"),
       };
       const preview = document.getElementById("settings-preview");
+      const colorControls = {
+        timeColor: {
+          picker: document.getElementById("time-color"),
+          hex: document.getElementById("time-color-hex"),
+          selector: '.time [data-role="hour"]',
+        },
+        dateColor: {
+          picker: document.getElementById("date-color"),
+          hex: document.getElementById("date-color-hex"),
+          selector: ".date-content",
+        },
+      };
       const settingsScroll = document.getElementById("settings-scroll");
       const views = document.querySelectorAll("[data-view]");
       const styleOptions = document.getElementById("style-options");
       const paletteOptions = document.getElementById("palette-options");
+      const paletteStatus = document.getElementById("palette-status");
       const presetOptions = document.getElementById("preset-options");
       const undoPreset = document.getElementById("preset-undo");
       const paletteReset = document.getElementById("palette-reset");
@@ -1521,13 +2082,15 @@
       const customPresetEmpty = document.getElementById("custom-preset-empty");
       const customPresetList = document.getElementById("custom-preset-list");
       const customPresetCount = document.getElementById("custom-preset-count");
+      const transferJson = document.getElementById("transfer-json");
+      const importTextButton = document.getElementById("settings-import-text");
       const importFile = document.getElementById("settings-import-file");
       const importButton = document.getElementById("settings-import");
       const transferStatus = document.getElementById("transfer-status");
       const viewTitles = {
         menu: "時計の設定",
         opacity: "透過度設定",
-        size: "文字サイズ設定",
+        size: "文字サイズ・色",
         style: "スタイルのサンプル",
         palette: "色のプリセット",
         preset: "おすすめプリセット",
@@ -1538,7 +2101,7 @@
       let backgroundTimer;
       let backgroundDeadline = 0;
 
-      Object.assign(transparency, TRANSPARENCY_LIMITS);
+      for (const { input } of Object.values(transparencyControls)) Object.assign(input, TRANSPARENCY_LIMITS);
       for (const input of Object.values(sizeInputs)) Object.assign(input, SIZE_LIMITS);
       document.body.style.setProperty("--default-date-size", DEFAULT_DATE_SIZE + "px");
 
@@ -1611,6 +2174,25 @@
         return sample;
       }
 
+      function applyAppearance(container, appearance, timeSize, dateSize) {
+        const { style } = container;
+        style.setProperty("--time-size", timeSize + "px");
+        style.setProperty("--date-size", dateSize + "px");
+        style.setProperty("--text-opacity", 1 - appearance.textTransparency / 100);
+        style.setProperty("--frame-opacity", 1 - appearance.frameTransparency / 100);
+        for (const [property, color] of [
+          ["--custom-time-color", appearance.timeColor],
+          ["--custom-date-color", appearance.dateColor],
+        ]) {
+          if (color === null) style.removeProperty(property);
+          else style.setProperty(property, color);
+        }
+      }
+
+      function transparencyLabel({ textTransparency, frameTransparency }) {
+        return "文字 " + textTransparency + "% / 枠・背景 " + frameTransparency + "%";
+      }
+
       // サンプル一覧のおすすめ順と、時計をクリックしたときの巡回順を独立させる。
       const recommendedStyles = [...STYLES].sort((first, second) => first.rank - second.rank);
       const styleRadios = recommendedStyles.map(({ id, label, note }) => {
@@ -1642,7 +2224,7 @@
         radio.type = "radio";
         radio.name = "clock-palette";
         radio.value = id;
-        radio.addEventListener("change", () => changeSettings({ palette: id }));
+        radio.addEventListener("change", () => changeSettings(paletteSettings(id)));
         const chip = document.createElement("span");
         chip.className = "palette-chip";
         chip.dataset.palette = id;
@@ -1652,8 +2234,19 @@
         return radio;
       });
 
-      const presetButtons = availablePresets.map(({ label, appearance }) => {
-        const { style, palette, timeSize, dateSize, showSeconds, transparency } = appearance;
+      const presetVisualObserver = new ResizeObserver((entries) => {
+        const visuals = new Set(entries.map(({ target }) => target.closest(".preset-visual")));
+        for (const visual of visuals) {
+          if (!visual.clientWidth || !visual.clientHeight) continue;
+          const sampleClock = visual.querySelector(".clock");
+          // 年の桁数やフォントで時計の実寸が変わっても、カードからはみ出さないようにする。
+          const scale = fitScale(sampleClock, visual.clientWidth - 24, visual.clientHeight - 16);
+          visual.style.setProperty("--preset-scale", scale);
+        }
+      });
+
+      const presetButtons = availablePresets.map(({ label, note, appearance }) => {
+        const { style, palette, timeSize, dateSize, showSeconds } = appearance;
         const button = document.createElement("button");
         button.type = "button";
         button.className = "preset-option";
@@ -1663,37 +2256,36 @@
           changeSettings(appearance);
         });
 
+        const copy = document.createElement("span");
+        copy.className = "preset-copy";
         const name = document.createElement("span");
         name.className = "style-option-title";
         name.textContent = label;
-        const styleAndColor = document.createElement("span");
-        styleAndColor.className = "style-option-note";
-        styleAndColor.textContent = STYLES.find(({ id }) => id === style).label +
-          " × " + PALETTES.find(({ id }) => id === palette).label;
-        const details = document.createElement("span");
-        details.className = "style-option-note";
-        details.textContent = "時刻 " + timeSize + " / 日付 " + dateSize + " px · 秒 " +
-          (showSeconds ? "ON" : "OFF") + " · 透過度 " + transparency + "%";
+        const hint = document.createElement("span");
+        hint.className = "style-option-note";
+        hint.textContent = note;
+        copy.append(name, hint);
 
+        const visual = document.createElement("span");
+        visual.className = "preset-visual";
+        visual.setAttribute("aria-hidden", "true");
         const sample = createClockSample(style, showSeconds);
         sample.dataset.palette = palette;
-        const maxTime = showSeconds || style === "ticker" ? 17 : 22;
-        // カードには文字サイズの比率を反映する。上部プレビューも表示領域に応じて縮小する。
-        const scale = Math.min(maxTime / timeSize, 13 / dateSize);
-        sample.style.setProperty("--time-size", timeSize * scale + "px");
-        sample.style.setProperty("--date-size", dateSize * scale + "px");
-        sample.style.setProperty("--clock-opacity", 1 - transparency / 100);
-        button.append(name, styleAndColor, details, sample);
+        applyAppearance(sample, appearance, timeSize, dateSize);
+        visual.append(sample);
+        button.append(visual, copy);
         presetOptions.append(button);
+        presetVisualObserver.observe(visual);
+        presetVisualObserver.observe(sample.querySelector(".clock"));
         return button;
       });
 
       function render() {
         const style = STYLES.find(({ id }) => id === settings.style);
         const palette = PALETTES.find(({ id }) => id === settings.palette);
+        const hasCustomTextColor = settings.timeColor !== null || settings.dateColor !== null;
         const timeSize = settings.timeSize ?? style.timeSize;
         const dateSize = settings.dateSize ?? DEFAULT_DATE_SIZE;
-        const opacityLabel = settings.transparency + "%";
         const appearance = { ...settings, timeSize, dateSize };
         const presetIndex = availablePresets.findIndex(({ appearance: preset }) =>
           Object.entries(preset).every(([key, value]) => appearance[key] === value));
@@ -1701,18 +2293,30 @@
         for (const container of [clock, preview]) {
           container.classList.remove(...STYLES.map(({ id }) => "sample--" + id));
           container.classList.add("sample--" + style.id);
-          container.style.setProperty("--clock-opacity", 1 - settings.transparency / 100);
-          container.style.setProperty("--time-size", timeSize + "px");
-          container.style.setProperty("--date-size", dateSize + "px");
+          applyAppearance(container, appearance, timeSize, dateSize);
         }
-        transparency.value = settings.transparency;
-        transparencyValue.value = opacityLabel;
+        for (const [key, { input, output }] of Object.entries(transparencyControls)) {
+          input.value = settings[key];
+          output.value = settings[key] + "%";
+        }
+        for (const [key, { picker, hex, selector }] of Object.entries(colorControls)) {
+          let color = settings[key];
+          if (color === null) {
+            // プレビューと同じ既定色を使い、配色やスタイルごとの色をJS側に重複定義しない。
+            const rgb = getComputedStyle(preview.querySelector(selector)).color.match(/\d+/g) ?? [255, 255, 255];
+            color = "#" + rgb.slice(0, 3).map((channel) => Number(channel).toString(16).padStart(2, "0")).join("");
+          }
+          picker.value = color;
+          hex.value = color.toUpperCase();
+        }
         sizeInputs.dateSize.value = dateSize;
         sizeInputs.timeSize.value = timeSize;
-        currentOpacity.textContent = opacityLabel;
+        currentOpacity.textContent = transparencyLabel(appearance);
         currentSize.textContent = "時刻 " + timeSize + " / 日付 " + dateSize + " px";
         currentStyle.textContent = style.label;
-        currentPalette.textContent = palette?.label ?? "スタイルの既定色";
+        const paletteLabel = palette?.label ?? "スタイルの既定色";
+        currentPalette.textContent = hasCustomTextColor ? paletteLabel + " · 文字色を個別設定中" : paletteLabel;
+        paletteStatus.hidden = !hasCustomTextColor;
         currentPreset.textContent = availablePresets[presetIndex]?.label ?? "配信シーンから選ぶ";
         customPresetCount.textContent = customPresets.length + " 件";
         showSeconds.checked = settings.showSeconds;
@@ -1723,11 +2327,12 @@
           target.secondsGroup.hidden = !(target.presetSeconds ?? settings.showSeconds);
         }
         styleRadios.forEach((radio) => { radio.checked = radio.value === style.id; });
-        paletteRadios.forEach((radio) => { radio.checked = radio.value === palette?.id; });
+        // 個別色がある状態はプリセット適用中と表示せず、同じ色も選び直せるようにする。
+        paletteRadios.forEach((radio) => { radio.checked = !hasCustomTextColor && radio.value === palette?.id; });
         presetButtons.forEach((button, index) => {
           button.setAttribute("aria-pressed", String(index === presetIndex));
         });
-        paletteReset.disabled = !palette;
+        paletteReset.disabled = !palette && !hasCustomTextColor;
         updateClock();
         resizeClock();
       }
@@ -1954,8 +2559,11 @@
         }, BACKGROUND_HOLD_MS);
       });
       window.addEventListener("blur", () => {
-        // ファイル選択を開くときは設定画面を閉じない。
-        if (dialog.open && document.activeElement !== importFile) dialog.close();
+        // 別アプリでのコピー・貼り付けやファイル選択から戻れるようにする。
+        if (!dialog.open || dialog.dataset.view === "transfer") return;
+        // 色選択ダイアログがフォーカスを取る環境でも、時計の設定を開いたままにする。
+        if (Object.values(colorControls).some(({ picker }) => document.activeElement === picker)) return;
+        dialog.close();
       });
       background.addEventListener("change", () => updateBackground());
       backgroundStop.addEventListener("click", () => {
@@ -1993,9 +2601,60 @@
         customPresetStatus.textContent = "";
         customPresetAdd.focus();
       });
-      document.getElementById("settings-export").addEventListener("click", () => {
+      function exportSettingsJson() {
         const backup = { format: BACKUP_FORMAT, version: BACKUP_VERSION, settings, customPresets };
-        const file = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+        return JSON.stringify(backup, null, 2);
+      }
+
+      function importSettingsJson(json) {
+        let backup;
+        try {
+          backup = JSON.parse(json.trim());
+        } catch {
+          transferStatus.textContent = "JSONを読み込めませんでした。エクスポートしたJSONをすべて指定してください。";
+          return false;
+        }
+        if (backup?.format !== BACKUP_FORMAT || ![LEGACY_BACKUP_VERSION, BACKUP_VERSION].includes(backup.version) ||
+            !isCompleteSettings(backup.settings, backup.version) || !validCustomPresets(backup.customPresets, backup.version)) {
+          transferStatus.textContent = "設定データとして読み込めませんでした。この時計からエクスポートしたJSONを指定してください。";
+          return false;
+        }
+        if (!changeSettings(normalizeSettings(backup.settings), normalizeCustomPresets(backup.customPresets))) {
+          transferStatus.textContent = "インポートした設定を保存できませんでした。";
+          return false;
+        }
+        presetUndo = undefined;
+        undoPreset.hidden = true;
+        closeCustomPresetForm();
+        customPresetStatus.textContent = "";
+        transferStatus.textContent = "設定とカスタムプリセットをインポートしました。";
+        return true;
+      }
+
+      function updateImportTextButton() {
+        importTextButton.disabled = importFile.disabled || !transferJson.value.trim();
+      }
+
+      document.getElementById("settings-export-text").addEventListener("click", () => {
+        transferJson.value = exportSettingsJson();
+        updateImportTextButton();
+        transferJson.focus();
+        transferJson.select();
+        transferStatus.textContent = "設定JSONを選択しました。Ctrl+C でコピーできます。";
+      });
+      transferJson.addEventListener("input", () => {
+        updateImportTextButton();
+        transferStatus.textContent = "";
+      });
+      importTextButton.addEventListener("click", () => {
+        if (importSettingsJson(transferJson.value)) {
+          transferJson.value = "";
+          transferJson.focus();
+          updateImportTextButton();
+        }
+      });
+      document.getElementById("settings-export").addEventListener("click", () => {
+        const file = new Blob([exportSettingsJson()], { type: "application/json" });
         const url = URL.createObjectURL(file);
         const link = document.createElement("a");
         link.href = url;
@@ -2013,27 +2672,15 @@
         if (!file) return;
         importButton.disabled = true;
         importFile.disabled = true;
+        updateImportTextButton();
         try {
-          const backup = JSON.parse(await file.text());
-          if (backup?.format !== BACKUP_FORMAT || backup.version !== BACKUP_VERSION ||
-              !isCompleteSettings(backup.settings) || !validCustomPresets(backup.customPresets)) {
-            throw new Error("無効な設定ファイル");
-          }
-          if (!changeSettings(normalizeSettings(backup.settings), normalizeCustomPresets(backup.customPresets))) {
-            transferStatus.textContent = "インポートした設定を保存できませんでした。";
-            return;
-          }
-          presetUndo = undefined;
-          undoPreset.hidden = true;
-          closeCustomPresetForm();
-          customPresetStatus.textContent = "";
-          importFile.value = "";
-          transferStatus.textContent = "設定とカスタムプリセットをインポートしました。";
+          if (importSettingsJson(await file.text())) importFile.value = "";
         } catch {
-          transferStatus.textContent = "設定ファイルを読み込めませんでした。この時計からエクスポートしたJSONファイルを選んでください。";
+          transferStatus.textContent = "設定ファイルを開けませんでした。";
         } finally {
           importFile.disabled = false;
           importButton.disabled = !importFile.files.length;
+          updateImportTextButton();
         }
       });
       showSeconds.addEventListener("change", () => changeSettings({ showSeconds: showSeconds.checked }));
@@ -2046,10 +2693,26 @@
         changeSettings(previous);
         back.focus();
       });
-      paletteReset.addEventListener("click", () => changeSettings({ palette: DEFAULTS.palette }));
-      transparency.addEventListener("input", () => {
-        changeSettings({ transparency: transparency.valueAsNumber });
-      });
+      paletteReset.addEventListener("click", () => changeSettings(paletteSettings(DEFAULTS.palette)));
+      for (const [key, { input }] of Object.entries(transparencyControls)) {
+        input.addEventListener("input", () => changeSettings({ [key]: input.valueAsNumber }));
+      }
+      for (const [key, { picker, hex }] of Object.entries(colorControls)) {
+        picker.addEventListener("input", () => changeSettings({ [key]: normalizeColor(picker.value) }));
+        const commitHex = () => {
+          const color = normalizeColor(hex.value);
+          if (color === null) {
+            hex.reportValidity();
+            return;
+          }
+          if (color === settings[key]) hex.value = color.toUpperCase();
+          else changeSettings({ [key]: color });
+        };
+        hex.addEventListener("change", commitHex);
+        hex.addEventListener("keydown", (event) => {
+          if (event.key === "Enter") commitHex();
+        });
+      }
       for (const [key, input] of Object.entries(sizeInputs)) {
         input.addEventListener("input", () => {
           if (validNumber(input.valueAsNumber, SIZE_LIMITS)) changeSettings({ [key]: input.valueAsNumber });
