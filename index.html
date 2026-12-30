@@ -745,21 +745,50 @@
 
       .menu-items button {
         display: grid;
-        gap: 3px;
-        padding: 9px 12px;
+        grid-template-columns: minmax(0, 1fr) 7px;
+        align-items: center;
+        gap: 2px 8px;
+        padding: 8px 11px;
         text-align: left;
       }
 
-      .menu-items button span:first-child {
-        font-weight: 650;
+      .menu-items button::after {
+        content: "";
+        grid-area: 1 / 2 / span 2;
+        width: 5px;
+        height: 5px;
+        border-top: 1px solid currentColor;
+        border-right: 1px solid currentColor;
+        color: var(--ui-muted);
+        transform: rotate(45deg);
       }
 
-      .menu-items button[data-open="preset"] {
+      .menu-label {
+        grid-column: 1;
+        font-weight: 600;
+      }
+
+      .menu-items button:is([data-open="preset"], [data-open="custom"]) {
+        border-color: #ffd28e33;
+        background: #ffd28e08;
+      }
+
+      .menu-items button:is([data-open="preset"], [data-open="custom"]):hover {
+        background: #ffd28e15;
+      }
+
+      .menu-items button[data-open="transfer"] {
         grid-column: 1 / -1;
-        border-color: #ffd28e54;
+        padding-block: 8px;
+        color: var(--ui-muted);
+      }
+
+      .menu-items button[data-open="transfer"]::after {
+        grid-row: 1;
       }
 
       .menu-value {
+        grid-column: 1;
         color: var(--ui-muted);
         font-size: 12px;
       }
@@ -937,6 +966,34 @@
         margin-bottom: 8px;
       }
 
+      .settings-actions {
+        display: grid;
+        justify-items: start;
+        gap: 8px;
+      }
+
+      .settings-actions input {
+        box-sizing: border-box;
+        max-width: 100%;
+        color: inherit;
+      }
+
+      .settings-actions input[type="text"] {
+        padding: 6px 10px;
+        border: 1px solid var(--ui-line);
+        border-radius: 8px;
+        background: #ffffff06;
+      }
+
+      #custom-preset-list {
+        margin-top: 8px;
+      }
+
+      #custom-preset-list button {
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+
       .style-order-note {
         margin: 0 0 8px;
       }
@@ -989,19 +1046,25 @@
           <section data-view="menu">
             <div class="menu-items">
               <button type="button" data-open="opacity">
-                <span>透過度</span><span class="menu-value" id="current-opacity"></span>
+                <span class="menu-label">透過度</span><span class="menu-value" id="current-opacity"></span>
               </button>
               <button type="button" data-open="size">
-                <span>文字サイズ</span><span class="menu-value" id="current-size"></span>
+                <span class="menu-label">文字サイズ</span><span class="menu-value" id="current-size"></span>
               </button>
               <button type="button" data-open="style">
-                <span>スタイル</span><span class="menu-value" id="current-style"></span>
+                <span class="menu-label">スタイル</span><span class="menu-value" id="current-style"></span>
               </button>
               <button type="button" data-open="palette">
-                <span>色のプリセット</span><span class="menu-value" id="current-palette"></span>
+                <span class="menu-label">色のプリセット</span><span class="menu-value" id="current-palette"></span>
               </button>
               <button type="button" data-open="preset">
-                <span>おすすめプリセット</span><span class="menu-value" id="current-preset"></span>
+                <span class="menu-label">おすすめプリセット</span><span class="menu-value" id="current-preset"></span>
+              </button>
+              <button type="button" data-open="custom">
+                <span class="menu-label">カスタムプリセット</span><span class="menu-value" id="custom-preset-count"></span>
+              </button>
+              <button type="button" data-open="transfer">
+                <span class="menu-label">設定のエクスポート・インポート</span>
               </button>
             </div>
             <div class="display-options">
@@ -1057,6 +1120,27 @@
           <section data-view="preset" hidden>
             <button type="button" id="preset-undo" hidden>プリセット適用前に戻す</button>
             <div class="preset-options" id="preset-options" role="group" aria-labelledby="settings-title"></div>
+          </section>
+
+          <section data-view="custom" hidden>
+            <form class="settings-actions" id="custom-preset-form">
+              <label for="custom-preset-name">プリセット名</label>
+              <input type="text" id="custom-preset-name" maxlength="80" required />
+              <button type="submit">現在の設定を保存</button>
+            </form>
+            <p class="settings-note" id="custom-preset-status" role="status"></p>
+            <div class="preset-options" id="custom-preset-list" role="group" aria-label="適用するプリセット"></div>
+          </section>
+
+          <section data-view="transfer" hidden>
+            <div class="settings-actions">
+              <button type="button" id="settings-export">設定をエクスポート</button>
+              <label for="settings-import-file">インポートするJSONファイル</label>
+              <input type="file" id="settings-import-file" accept=".json,application/json" aria-describedby="import-note" />
+              <p class="settings-note" id="import-note">インポートすると、現在の設定とカスタムプリセットがファイルの内容に置き換わります。</p>
+              <button type="button" id="settings-import" disabled>設定をインポート</button>
+            </div>
+            <p class="settings-note" id="transfer-status" role="status"></p>
           </section>
         </div>
       </div>
@@ -1135,6 +1219,8 @@
       const TRANSPARENCY_LIMITS = { min: 0, max: 100, step: 10 };
       const BACKGROUND_HOLD_MS = 10000;
       const PRESET_FIELDS = Object.keys(DEFAULTS).filter((key) => key !== "fitClock");
+      const BACKUP_FORMAT = "clock-overlay-settings";
+      const BACKUP_VERSION = 1;
 
       function validNumber(value, { min, max, step }) {
         return Number.isInteger(value) && value >= min && value <= max && (value - min) % step === 0;
@@ -1152,6 +1238,24 @@
         };
       }
 
+      function isCompleteSettings(value) {
+        if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+        const normalized = normalizeSettings(value);
+        return Object.keys(normalized).every((key) => Object.hasOwn(value, key) && value[key] === normalized[key]);
+      }
+
+      function validCustomPresets(presets) {
+        if (!Array.isArray(presets)) return false;
+        const names = new Set();
+        return presets.every((preset) => {
+          if (!preset || typeof preset.name !== "string" || !preset.name ||
+              preset.name.length > 80 || preset.name.trim() !== preset.name ||
+              names.has(preset.name) || !isCompleteSettings(preset.settings)) return false;
+          names.add(preset.name);
+          return true;
+        });
+      }
+
       function readSettings(migrateLegacy = false) {
         const saved = localStorage.getItem(STORAGE_KEY);
         // 個別IDを指定した時計は共有されていた旧設定を引き継がない。
@@ -1160,7 +1264,7 @@
         try {
           parsed = JSON.parse(saved ?? legacy);
         } catch {
-          return { ...DEFAULTS };
+          return { settings: { ...DEFAULTS }, customPresets: [] };
         }
         const restored = normalizeSettings(parsed ?? {});
         if (migrateLegacy && legacy !== null && parsed !== null) {
@@ -1170,14 +1274,15 @@
             // 移行を書き込めなくても、読み込めた旧設定で表示する。
           }
         }
-        return restored;
+        const customPresets = validCustomPresets(parsed?.customPresets) ? parsed.customPresets : [];
+        return { settings: restored, customPresets };
       }
 
       function loadSettings(migrateLegacy = false) {
         try {
           return readSettings(migrateLegacy);
         } catch {
-          return { ...DEFAULTS };
+          return { settings: { ...DEFAULTS }, customPresets: [] };
         }
       }
 
@@ -1195,7 +1300,9 @@
         return valid;
       });
 
-      const settings = loadSettings(true);
+      const initial = loadSettings(true);
+      const settings = initial.settings;
+      let customPresets = initial.customPresets;
       let pendingSettings = {};
       let presetUndo;
       const overlay = document.getElementById("overlay");
@@ -1230,6 +1337,14 @@
       const currentStyle = document.getElementById("current-style");
       const currentPalette = document.getElementById("current-palette");
       const currentPreset = document.getElementById("current-preset");
+      const customPresetForm = document.getElementById("custom-preset-form");
+      const customPresetName = document.getElementById("custom-preset-name");
+      const customPresetStatus = document.getElementById("custom-preset-status");
+      const customPresetList = document.getElementById("custom-preset-list");
+      const customPresetCount = document.getElementById("custom-preset-count");
+      const importFile = document.getElementById("settings-import-file");
+      const importButton = document.getElementById("settings-import");
+      const transferStatus = document.getElementById("transfer-status");
       const viewTitles = {
         menu: "時計の設定",
         opacity: "透過度設定",
@@ -1237,6 +1352,8 @@
         style: "スタイルのサンプル",
         palette: "色のプリセット",
         preset: "おすすめプリセット",
+        custom: "カスタムプリセット",
+        transfer: "設定のエクスポート・インポート",
       };
       const clockTargets = [];
       let backgroundTimer;
@@ -1409,6 +1526,7 @@
         currentStyle.textContent = style.label;
         currentPalette.textContent = palette?.label ?? "スタイルの既定色";
         currentPreset.textContent = availablePresets[presetIndex]?.label ?? "配信シーンから選ぶ";
+        customPresetCount.textContent = customPresets.length + " 件";
         showSeconds.checked = settings.showSeconds;
         fitClock.checked = settings.fitClock;
         undoPreset.hidden = !presetUndo;
@@ -1424,26 +1542,49 @@
         resizeClock();
       }
 
-      function changeSettings(patch) {
-        Object.assign(pendingSettings, patch);
-        Object.assign(settings, normalizeSettings({ ...settings, ...pendingSettings }));
-        saveStatus.hidden = false;
+      function renderCustomPresets() {
+        const buttons = customPresets.map(({ name, settings: saved }) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.textContent = name;
+          button.addEventListener("click", () => {
+            presetUndo = undefined;
+            changeSettings(saved);
+            customPresetStatus.textContent = "「" + name + "」を適用しました。";
+          });
+          return button;
+        });
+        customPresetList.replaceChildren(...buttons);
+      }
+
+      function changeSettings(patch, replacementPresets) {
+        const changes = { ...pendingSettings, ...patch };
         try {
           // 同じ保存キーを使う時計では、今回の変更を直近の保存値に重ねる。
-          Object.assign(settings, normalizeSettings({ ...readSettings(), ...pendingSettings }));
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+          const latest = readSettings();
+          const updated = normalizeSettings({ ...latest.settings, ...changes });
+          const presets = replacementPresets ?? latest.customPresets;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...updated, customPresets: presets }));
+          Object.assign(settings, updated);
+          customPresets = presets;
           pendingSettings = {};
           saveStatus.hidden = true;
         } catch {
-          // 保存できない環境でも、その場の表示変更は使えるようにする。
+          // インポートは設定と一覧を同時に保存できた場合だけ反映する。
+          if (replacementPresets !== undefined) return false;
+          pendingSettings = changes;
+          Object.assign(settings, normalizeSettings({ ...settings, ...changes }));
+          saveStatus.hidden = false;
         }
         render();
+        return true;
       }
 
       function showView(view) {
         views.forEach((section) => { section.hidden = section.dataset.view !== view; });
         title.textContent = viewTitles[view];
         back.hidden = view === "menu";
+        if (view === "custom") renderCustomPresets();
         settingsScroll.scrollTop = 0;
         settingsScroll.scrollLeft = 0;
       }
@@ -1516,7 +1657,8 @@
         }, BACKGROUND_HOLD_MS);
       });
       window.addEventListener("blur", () => {
-        if (dialog.open) dialog.close();
+        // ファイル選択を開くときは設定画面を閉じない。
+        if (dialog.open && document.activeElement !== importFile) dialog.close();
       });
       background.addEventListener("change", () => updateBackground());
       backgroundStop.addEventListener("click", () => {
@@ -1526,9 +1668,73 @@
       });
       window.addEventListener("storage", (event) => {
         if (event.key !== STORAGE_KEY) return;
-        Object.assign(settings, normalizeSettings({ ...loadSettings(), ...pendingSettings }));
+        const latest = loadSettings();
+        Object.assign(settings, normalizeSettings({ ...latest.settings, ...pendingSettings }));
+        customPresets = latest.customPresets;
         presetUndo = undefined;
         render();
+        renderCustomPresets();
+      });
+      customPresetForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const name = customPresetName.value.trim();
+        if (!name) {
+          customPresetStatus.textContent = "プリセット名を入力してください。";
+          return;
+        }
+        const latest = loadSettings().customPresets;
+        if (latest.some((preset) => preset.name === name)) {
+          customPresetStatus.textContent = "同じ名前のプリセットがあります。別の名前を入力してください。";
+          return;
+        }
+        if (!changeSettings({}, [...latest, { name, settings: { ...settings } }])) {
+          customPresetStatus.textContent = "プリセットを保存できませんでした。";
+          return;
+        }
+        renderCustomPresets();
+        customPresetForm.reset();
+        customPresetStatus.textContent = "「" + name + "」を保存しました。";
+      });
+      document.getElementById("settings-export").addEventListener("click", () => {
+        const backup = { format: BACKUP_FORMAT, version: BACKUP_VERSION, settings, customPresets };
+        const file = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(file);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "clock-settings.json";
+        link.click();
+        // ブラウザがダウンロードを開始するまでURLを保持する。
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+      importFile.addEventListener("change", () => {
+        importButton.disabled = !importFile.files.length;
+        transferStatus.textContent = "";
+      });
+      importButton.addEventListener("click", async () => {
+        const file = importFile.files[0];
+        if (!file) return;
+        importButton.disabled = true;
+        importFile.disabled = true;
+        try {
+          const backup = JSON.parse(await file.text());
+          if (backup?.format !== BACKUP_FORMAT || backup.version !== BACKUP_VERSION ||
+              !isCompleteSettings(backup.settings) || !validCustomPresets(backup.customPresets)) {
+            throw new Error("無効な設定ファイル");
+          }
+          if (!changeSettings(backup.settings, backup.customPresets)) {
+            transferStatus.textContent = "インポートした設定を保存できませんでした。";
+            return;
+          }
+          presetUndo = undefined;
+          undoPreset.hidden = true;
+          importFile.value = "";
+          transferStatus.textContent = "設定とカスタムプリセットをインポートしました。";
+        } catch {
+          transferStatus.textContent = "設定ファイルを読み込めませんでした。この時計からエクスポートしたJSONファイルを選んでください。";
+        } finally {
+          importFile.disabled = false;
+          importButton.disabled = !importFile.files.length;
+        }
       });
       showSeconds.addEventListener("change", () => changeSettings({ showSeconds: showSeconds.checked }));
       fitClock.addEventListener("change", () => changeSettings({ fitClock: fitClock.checked }));
