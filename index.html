@@ -48,7 +48,9 @@
       }
 
       button,
-      input {
+      input,
+      select,
+      textarea {
         font: inherit;
       }
 
@@ -78,11 +80,13 @@
       }
 
       .time {
+        --number-spacing: 2px;
         display: inline-flex;
         font-size: var(--time-size, 40px);
         line-height: 1;
-        letter-spacing: 2px;
+        letter-spacing: var(--number-spacing);
         font-weight: 700;
+        font-variant-numeric: tabular-nums;
         white-space: nowrap;
       }
 
@@ -92,11 +96,40 @@
       }
 
       .date {
+        --number-spacing: 1px;
+        font-variant-numeric: tabular-nums;
         font-size: var(--date-size, var(--default-date-size));
         line-height: 1.1;
-        letter-spacing: 1px;
+        letter-spacing: var(--number-spacing);
         font-weight: 700;
         white-space: nowrap;
+      }
+
+      /* 等幅数字に対応しないフォントでも、数字が変わるたびに縮小率が変わらないようにする。 */
+      .time .digit,
+      .date-number {
+        display: inline-block;
+        width: 1ch;
+        margin-inline-end: var(--number-spacing);
+        letter-spacing: 0;
+        text-align: center;
+      }
+
+      .date-content {
+        display: inline-block;
+      }
+
+      /* 曜日は文字数が同じでも幅が異なるため、同じセルに重ねて最大幅を確保する。 */
+      .weekday {
+        display: inline-grid;
+      }
+
+      .weekday > span {
+        grid-area: 1 / 1;
+      }
+
+      .weekday-size {
+        visibility: hidden;
       }
 
       /* 1. ニキシー管の雰囲気を残した、くっきり放電 */
@@ -169,7 +202,7 @@
         color: var(--clock-primary, #ffd166);
         font-size: var(--time-size, 42px);
         font-weight: 800;
-        letter-spacing: 1px;
+        --number-spacing: 1px;
       }
 
       .sample--digital .sep,
@@ -190,7 +223,7 @@
         font-family: Impact, "Arial Narrow", sans-serif;
         font-variant-numeric: tabular-nums;
         font-weight: 400;
-        letter-spacing: 0.04em;
+        --number-spacing: 0.04em;
       }
 
       .sample--flip .seconds {
@@ -229,7 +262,7 @@
       .sample--lcd .time,
       .sample--lcd .date {
         font-family: "Share Tech Mono", Consolas, monospace;
-        letter-spacing: 0.13em;
+        --number-spacing: 0.13em;
       }
 
       .sample--lcd .time {
@@ -285,7 +318,7 @@
         font-family: Georgia, "Times New Roman", serif;
         font-variant-numeric: lining-nums tabular-nums;
         font-weight: 400;
-        letter-spacing: 0;
+        --number-spacing: 0px;
       }
 
       .sample--classic .sep {
@@ -313,7 +346,7 @@
       .sample--ticker .date {
         font-family: system-ui, sans-serif;
         font-variant-numeric: tabular-nums;
-        letter-spacing: 0;
+        --number-spacing: 0px;
       }
 
       .sample--ticker .time {
@@ -342,7 +375,7 @@
         align-items: center;
         gap: 0.08em;
         font-size: var(--time-size, 40px);
-        letter-spacing: 0;
+        --number-spacing: 0px;
       }
 
       .sample--segment .seconds {
@@ -422,7 +455,7 @@
         color: var(--clock-primary, #f3eaff);
         font-weight: 800;
         font-variant-numeric: tabular-nums;
-        letter-spacing: -0.03em;
+        --number-spacing: -0.03em;
       }
 
       .sample--headline .date {
@@ -447,7 +480,7 @@
         padding: 0.18em;
         color: var(--clock-primary, #ffda84);
         font-variant-numeric: tabular-nums;
-        letter-spacing: 0;
+        --number-spacing: 0px;
       }
 
       .sample--station .date {
@@ -458,7 +491,7 @@
         padding-inline: 0.38em;
         background: var(--clock-secondary, #ffda84);
         color: #171717;
-        letter-spacing: 0;
+        --number-spacing: 0px;
       }
 
       .sample--film .clock {
@@ -494,7 +527,7 @@
         color: var(--clock-primary, #c2f3de);
         font-variant-numeric: lining-nums tabular-nums;
         font-weight: 400;
-        letter-spacing: 0;
+        --number-spacing: 0px;
       }
 
       .sample--arch .date {
@@ -727,6 +760,17 @@
         font: 20px/1 system-ui, sans-serif;
       }
 
+      .settings .primary-button {
+        border-color: #ffd28e48;
+        background: #ffd28e1c;
+        color: var(--ui-accent);
+        font-weight: 650;
+      }
+
+      .settings .primary-button:hover {
+        background: #ffd28e2b;
+      }
+
       .menu-items,
       .size-fields,
       .style-options,
@@ -881,6 +925,10 @@
         transform: translate(-50%, -50%) scale(var(--preview-scale, 1));
       }
 
+      .settings[data-view="custom"] .settings-preview {
+        height: min(68px, 24vh);
+      }
+
       body[data-preview-background] .settings-preview {
         background: center / cover no-repeat var(--preview-image);
       }
@@ -966,32 +1014,124 @@
         margin-bottom: 8px;
       }
 
-      .settings-actions {
+      .settings-actions:not([hidden]) {
         display: grid;
         justify-items: start;
         gap: 8px;
       }
 
-      .settings-actions input {
+      .settings-actions input,
+      .settings-actions textarea {
         box-sizing: border-box;
         max-width: 100%;
         color: inherit;
       }
 
-      .settings-actions input[type="text"] {
+      .settings-actions input[type="text"],
+      .settings-actions textarea,
+      .display-option select {
         padding: 6px 10px;
         border: 1px solid var(--ui-line);
         border-radius: 8px;
-        background: #ffffff06;
+        background: #10151e;
+        color: inherit;
       }
 
-      #custom-preset-list {
-        margin-top: 8px;
+      .settings-actions textarea {
+        width: 100%;
+        resize: vertical;
       }
 
-      #custom-preset-list button {
+      #custom-preset-status:empty {
+        margin: 0;
+      }
+
+      .custom-preset-list {
+        border-block: 1px solid var(--ui-line);
+      }
+
+      .custom-preset {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: start;
+        justify-content: space-between;
+        gap: 4px 12px;
+        padding: 8px 2px;
+      }
+
+      .custom-preset + .custom-preset {
+        border-top: 1px solid var(--ui-line);
+      }
+
+      .custom-preset-copy {
+        flex: 1 1 11ch;
         min-width: 0;
+      }
+
+      .custom-preset-note {
+        margin: 2px 6px 0;
+        white-space: pre-wrap;
+      }
+
+      .settings .custom-preset-apply,
+      .settings .custom-preset-actions button {
+        max-width: 100%;
+        padding: 4px 6px;
+        border-color: transparent;
+        background: transparent;
+        text-align: left;
         overflow-wrap: anywhere;
+      }
+
+      .settings .custom-preset-apply {
+        color: var(--ui-accent);
+        font-weight: 650;
+      }
+
+      .custom-preset-apply::after {
+        content: "›";
+        margin-inline-start: 0.45em;
+      }
+
+      .settings .custom-preset-apply:hover,
+      .settings .custom-preset-actions button:hover {
+        background: #ffffff12;
+      }
+
+      .custom-preset-actions:not([hidden]) {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        color: var(--ui-muted);
+        font-size: 12px;
+      }
+
+      .custom-preset-actions .delete-confirmation {
+        color: #ffb5ad;
+      }
+
+      .custom-preset-form:not([hidden]) {
+        display: grid;
+        justify-items: stretch;
+        gap: 12px;
+        padding-block: 4px;
+      }
+
+      .custom-preset-field {
+        display: grid;
+        gap: 4px;
+        color: var(--ui-muted);
+      }
+
+      .custom-preset-field :is(input, textarea) {
+        width: 100%;
+        color: #f4f6fa;
+      }
+
+      .custom-preset-form-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
       }
 
       .style-order-note {
@@ -1035,6 +1175,7 @@
         <header class="settings-header">
           <button type="button" id="settings-back" class="icon-button" aria-label="設定一覧に戻る" hidden>‹</button>
           <h2 id="settings-title">時計の設定</h2>
+          <button type="button" id="custom-preset-add" class="primary-button" aria-label="カスタムプリセットを追加" hidden>追加</button>
           <button type="button" id="settings-close" class="icon-button" aria-label="閉じる">×</button>
         </header>
 
@@ -1071,6 +1212,14 @@
               <label class="display-option">
                 秒表示
                 <input type="checkbox" id="show-seconds" />
+              </label>
+              <label class="display-option">
+                西暦表示
+                <select id="year-digits">
+                  <option value="0">なし</option>
+                  <option value="2">2けた</option>
+                  <option value="4">4けた</option>
+                </select>
               </label>
               <label class="display-option">
                 確認用の背景画像
@@ -1123,13 +1272,26 @@
           </section>
 
           <section data-view="custom" hidden>
-            <form class="settings-actions" id="custom-preset-form">
-              <label for="custom-preset-name">プリセット名</label>
-              <input type="text" id="custom-preset-name" maxlength="80" required />
-              <button type="submit">現在の設定を保存</button>
-            </form>
             <p class="settings-note" id="custom-preset-status" role="status"></p>
-            <div class="preset-options" id="custom-preset-list" role="group" aria-label="適用するプリセット"></div>
+            <form class="settings-actions custom-preset-form" id="custom-preset-form" hidden>
+              <label class="custom-preset-field">
+                プリセット名
+                <input type="text" id="custom-preset-name" maxlength="80" required />
+              </label>
+              <label class="custom-preset-field">
+                備考（任意）
+                <textarea id="custom-preset-note" rows="2" maxlength="500"></textarea>
+              </label>
+              <div id="custom-preset-update-option" hidden>
+                <label><input type="checkbox" id="custom-preset-update-settings" /> 時計の設定も現在の表示で上書きする</label>
+              </div>
+              <div class="custom-preset-form-actions">
+                <button type="submit" id="custom-preset-save" class="primary-button">現在の設定を保存</button>
+                <button type="button" id="custom-preset-cancel">キャンセル</button>
+              </div>
+            </form>
+            <p class="settings-note" id="custom-preset-empty" hidden>保存済みのプリセットはありません。</p>
+            <div class="custom-preset-list" id="custom-preset-list" role="group" aria-label="保存済みのプリセット" hidden></div>
           </section>
 
           <section data-view="transfer" hidden>
@@ -1157,7 +1319,7 @@
             <span data-role="second"><span class="digit">0</span><span class="digit">0</span></span>
           </span>
         </span>
-        <span class="date" data-role="date">--/-- ---</span>
+        <span class="date"><span class="date-content"><span data-role="date"></span> <span class="weekday"><span data-role="weekday"></span></span></span></span>
       </span>
     </template>
 
@@ -1212,13 +1374,13 @@
       // サイズのnullは既定値に追従する。プリセットの数値はスタイル変更後も維持する。
       const DEFAULTS = {
         style: "panel", palette: null, transparency: 0, dateSize: null,
-        timeSize: null, showSeconds: false, fitClock: true,
+        timeSize: null, showSeconds: false, fitClock: true, yearDigits: 0,
       };
       const DEFAULT_DATE_SIZE = 24;
       const SIZE_LIMITS = { min: 1, max: 512, step: 1 };
       const TRANSPARENCY_LIMITS = { min: 0, max: 100, step: 10 };
       const BACKGROUND_HOLD_MS = 10000;
-      const PRESET_FIELDS = Object.keys(DEFAULTS).filter((key) => key !== "fitClock");
+      const PRESET_FIELDS = ["style", "palette", "transparency", "dateSize", "timeSize", "showSeconds"];
       const BACKUP_FORMAT = "clock-overlay-settings";
       const BACKUP_VERSION = 1;
 
@@ -1235,13 +1397,16 @@
           timeSize: validNumber(saved.timeSize, SIZE_LIMITS) ? saved.timeSize : DEFAULTS.timeSize,
           showSeconds: typeof saved.showSeconds === "boolean" ? saved.showSeconds : DEFAULTS.showSeconds,
           fitClock: typeof saved.fitClock === "boolean" ? saved.fitClock : DEFAULTS.fitClock,
+          yearDigits: [0, 2, 4].includes(saved.yearDigits) ? saved.yearDigits : DEFAULTS.yearDigits,
         };
       }
 
       function isCompleteSettings(value) {
         if (!value || typeof value !== "object" || Array.isArray(value)) return false;
         const normalized = normalizeSettings(value);
-        return Object.keys(normalized).every((key) => Object.hasOwn(value, key) && value[key] === normalized[key]);
+        // 西暦表示の追加前に保存した設定も読み込めるようにする。
+        return Object.keys(normalized).every((key) =>
+          (key === "yearDigits" && !Object.hasOwn(value, key)) || value[key] === normalized[key]);
       }
 
       function validCustomPresets(presets) {
@@ -1250,10 +1415,15 @@
         return presets.every((preset) => {
           if (!preset || typeof preset.name !== "string" || !preset.name ||
               preset.name.length > 80 || preset.name.trim() !== preset.name ||
+              (Object.hasOwn(preset, "note") && (typeof preset.note !== "string" || preset.note.length > 500)) ||
               names.has(preset.name) || !isCompleteSettings(preset.settings)) return false;
           names.add(preset.name);
           return true;
         });
+      }
+
+      function normalizeCustomPresets(presets) {
+        return presets.map(({ name, note = "", settings: saved }) => ({ name, note, settings: normalizeSettings(saved) }));
       }
 
       function readSettings(migrateLegacy = false) {
@@ -1274,7 +1444,7 @@
             // 移行を書き込めなくても、読み込めた旧設定で表示する。
           }
         }
-        const customPresets = validCustomPresets(parsed?.customPresets) ? parsed.customPresets : [];
+        const customPresets = validCustomPresets(parsed?.customPresets) ? normalizeCustomPresets(parsed.customPresets) : [];
         return { settings: restored, customPresets };
       }
 
@@ -1305,6 +1475,7 @@
       let customPresets = initial.customPresets;
       let pendingSettings = {};
       let presetUndo;
+      let editingPreset;
       const overlay = document.getElementById("overlay");
       const clock = document.getElementById("clock");
       const clockTemplate = document.getElementById("clock-template");
@@ -1315,6 +1486,7 @@
       const background = document.getElementById("preview-background");
       const backgroundStop = document.getElementById("background-stop");
       const showSeconds = document.getElementById("show-seconds");
+      const yearDigits = document.getElementById("year-digits");
       const fitClock = document.getElementById("fit-clock");
       const fitStatus = document.getElementById("fit-status");
       const saveStatus = document.getElementById("save-status");
@@ -1337,9 +1509,16 @@
       const currentStyle = document.getElementById("current-style");
       const currentPalette = document.getElementById("current-palette");
       const currentPreset = document.getElementById("current-preset");
+      const customPresetAdd = document.getElementById("custom-preset-add");
       const customPresetForm = document.getElementById("custom-preset-form");
       const customPresetName = document.getElementById("custom-preset-name");
+      const customPresetNote = document.getElementById("custom-preset-note");
+      const customPresetSave = document.getElementById("custom-preset-save");
+      const customPresetCancel = document.getElementById("custom-preset-cancel");
+      const customPresetUpdateOption = document.getElementById("custom-preset-update-option");
+      const customPresetUpdateSettings = document.getElementById("custom-preset-update-settings");
       const customPresetStatus = document.getElementById("custom-preset-status");
+      const customPresetEmpty = document.getElementById("custom-preset-empty");
       const customPresetList = document.getElementById("custom-preset-list");
       const customPresetCount = document.getElementById("custom-preset-count");
       const importFile = document.getElementById("settings-import-file");
@@ -1365,6 +1544,14 @@
 
       function addClock(container, presetSeconds) {
         container.append(clockTemplate.content.cloneNode(true));
+        const weekday = container.querySelector('[data-role="weekday"]');
+        for (const day of DAYS) {
+          const sizer = document.createElement("span");
+          sizer.className = "weekday-size";
+          sizer.textContent = day;
+          sizer.setAttribute("aria-hidden", "true");
+          weekday.parentElement.append(sizer);
+        }
         clockTargets.push({
           hour: container.querySelectorAll('[data-role="hour"] .digit'),
           minute: container.querySelectorAll('[data-role="minute"] .digit'),
@@ -1372,6 +1559,7 @@
           secondsGroup: container.querySelector(".seconds"),
           presetSeconds,
           date: container.querySelector('[data-role="date"]'),
+          weekday,
         });
       }
 
@@ -1528,6 +1716,7 @@
         currentPreset.textContent = availablePresets[presetIndex]?.label ?? "配信シーンから選ぶ";
         customPresetCount.textContent = customPresets.length + " 件";
         showSeconds.checked = settings.showSeconds;
+        yearDigits.value = settings.yearDigits;
         fitClock.checked = settings.fitClock;
         undoPreset.hidden = !presetUndo;
         for (const target of clockTargets) {
@@ -1539,22 +1728,125 @@
           button.setAttribute("aria-pressed", String(index === presetIndex));
         });
         paletteReset.disabled = !palette;
+        updateClock();
         resizeClock();
       }
 
       function renderCustomPresets() {
-        const buttons = customPresets.map(({ name, settings: saved }) => {
+        function action(label, onClick) {
           const button = document.createElement("button");
           button.type = "button";
-          button.textContent = name;
-          button.addEventListener("click", () => {
+          button.textContent = label;
+          button.addEventListener("click", onClick);
+          return button;
+        }
+
+        const items = customPresets.map((preset) => {
+          const { name, note, settings: saved } = preset;
+          const item = document.createElement("div");
+          item.className = "custom-preset";
+          item.setAttribute("role", "group");
+          item.setAttribute("aria-label", name);
+          const copy = document.createElement("div");
+          copy.className = "custom-preset-copy";
+          const apply = action(name, () => {
             presetUndo = undefined;
             changeSettings(saved);
             customPresetStatus.textContent = "「" + name + "」を適用しました。";
           });
-          return button;
+          apply.className = "custom-preset-apply";
+          apply.setAttribute("aria-label", "「" + name + "」を適用");
+          apply.title = "適用";
+          copy.append(apply);
+          if (note) {
+            const details = document.createElement("p");
+            details.className = "style-option-note custom-preset-note";
+            details.textContent = note;
+            copy.append(details);
+          }
+          const actions = document.createElement("div");
+          actions.className = "custom-preset-actions";
+          const confirmation = document.createElement("div");
+          confirmation.className = "custom-preset-actions";
+          confirmation.hidden = true;
+          const edit = action("編集", () => {
+            openCustomPresetForm(preset);
+          });
+          const remove = action("削除", () => {
+            actions.hidden = true;
+            confirmation.hidden = false;
+            cancelRemove.focus();
+          });
+          const cancelRemove = action("キャンセル", () => {
+            confirmation.hidden = true;
+            actions.hidden = false;
+            remove.focus();
+          });
+          const confirmRemove = action("削除する", () => {
+            if (!saveCustomPresets(preset, null)) return;
+            customPresetStatus.textContent = "「" + name + "」を削除しました。";
+            customPresetAdd.focus();
+          });
+          confirmRemove.className = "delete-confirmation";
+          actions.append(edit, remove);
+          confirmation.append(confirmRemove, cancelRemove);
+          item.append(copy, actions, confirmation);
+          return item;
         });
-        customPresetList.replaceChildren(...buttons);
+        customPresetList.replaceChildren(...items);
+        updateCustomPresetView();
+      }
+
+      function updateCustomPresetView() {
+        const listOpen = customPresetForm.hidden;
+        customPresetAdd.hidden = dialog.dataset.view !== "custom" || !listOpen;
+        customPresetEmpty.hidden = !listOpen || customPresets.length > 0;
+        customPresetList.hidden = !listOpen || customPresets.length === 0;
+        if (dialog.dataset.view === "custom") {
+          title.textContent = listOpen ? viewTitles.custom : editingPreset ? "プリセットを編集" : "プリセットを追加";
+        }
+      }
+
+      function openCustomPresetForm(preset) {
+        editingPreset = preset;
+        customPresetForm.reset();
+        customPresetName.value = preset?.name ?? "";
+        customPresetNote.value = preset?.note ?? "";
+        customPresetSave.textContent = preset ? "変更を保存" : "現在の設定を保存";
+        customPresetUpdateOption.hidden = !preset;
+        customPresetStatus.textContent = "";
+        customPresetForm.hidden = false;
+        updateCustomPresetView();
+        settingsScroll.scrollTop = 0;
+        customPresetName.focus();
+      }
+
+      function closeCustomPresetForm() {
+        editingPreset = undefined;
+        customPresetForm.hidden = true;
+        updateCustomPresetView();
+      }
+
+      function saveCustomPresets(previous, replacement) {
+        let error = "プリセットを保存できませんでした。";
+        const saved = changeSettings({}, (latest) => {
+          const index = previous ? latest.findIndex(({ name }) => name === previous.name) : -1;
+          // 別の画面で編集・削除されたプリセットを、開いたままのフォームから上書きしない。
+          if (previous && JSON.stringify(latest[index]) !== JSON.stringify(previous)) {
+            error = "プリセットが別の画面で変更されました。最新の一覧から選び直してください。";
+            return null;
+          }
+          if (replacement && latest.some(({ name }, i) => i !== index && name === replacement.name)) {
+            error = "同じ名前のプリセットがあります。別の名前を入力してください。";
+            return null;
+          }
+          if (index < 0) return [...latest, replacement];
+          if (!replacement) return latest.filter((_, i) => i !== index);
+          return latest.map((preset, i) => i === index ? replacement : preset);
+        });
+        if (saved) renderCustomPresets();
+        else customPresetStatus.textContent = error;
+        return saved;
       }
 
       function changeSettings(patch, replacementPresets) {
@@ -1563,14 +1855,17 @@
           // 同じ保存キーを使う時計では、今回の変更を直近の保存値に重ねる。
           const latest = readSettings();
           const updated = normalizeSettings({ ...latest.settings, ...changes });
-          const presets = replacementPresets ?? latest.customPresets;
+          const presets = typeof replacementPresets === "function"
+            ? replacementPresets(latest.customPresets)
+            : replacementPresets ?? latest.customPresets;
+          if (presets === null) return false;
           localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...updated, customPresets: presets }));
           Object.assign(settings, updated);
           customPresets = presets;
           pendingSettings = {};
           saveStatus.hidden = true;
         } catch {
-          // インポートは設定と一覧を同時に保存できた場合だけ反映する。
+          // プリセットの更新やインポートは、保存できた場合だけ画面に反映する。
           if (replacementPresets !== undefined) return false;
           pendingSettings = changes;
           Object.assign(settings, normalizeSettings({ ...settings, ...changes }));
@@ -1581,10 +1876,12 @@
       }
 
       function showView(view) {
+        dialog.dataset.view = view;
         views.forEach((section) => { section.hidden = section.dataset.view !== view; });
         title.textContent = viewTitles[view];
         back.hidden = view === "menu";
         if (view === "custom") renderCustomPresets();
+        else customPresetAdd.hidden = true;
         settingsScroll.scrollTop = 0;
         settingsScroll.scrollLeft = 0;
       }
@@ -1675,6 +1972,7 @@
         render();
         renderCustomPresets();
       });
+      customPresetAdd.addEventListener("click", () => openCustomPresetForm());
       customPresetForm.addEventListener("submit", (event) => {
         event.preventDefault();
         const name = customPresetName.value.trim();
@@ -1682,18 +1980,18 @@
           customPresetStatus.textContent = "プリセット名を入力してください。";
           return;
         }
-        const latest = loadSettings().customPresets;
-        if (latest.some((preset) => preset.name === name)) {
-          customPresetStatus.textContent = "同じ名前のプリセットがあります。別の名前を入力してください。";
-          return;
-        }
-        if (!changeSettings({}, [...latest, { name, settings: { ...settings } }])) {
-          customPresetStatus.textContent = "プリセットを保存できませんでした。";
-          return;
-        }
-        renderCustomPresets();
-        customPresetForm.reset();
+        const note = customPresetNote.value.trim();
+        const capture = !editingPreset || customPresetUpdateSettings.checked;
+        const saved = capture ? { ...settings } : editingPreset.settings;
+        if (!saveCustomPresets(editingPreset, { name, note, settings: saved })) return;
+        closeCustomPresetForm();
         customPresetStatus.textContent = "「" + name + "」を保存しました。";
+        customPresetAdd.focus();
+      });
+      customPresetCancel.addEventListener("click", () => {
+        closeCustomPresetForm();
+        customPresetStatus.textContent = "";
+        customPresetAdd.focus();
       });
       document.getElementById("settings-export").addEventListener("click", () => {
         const backup = { format: BACKUP_FORMAT, version: BACKUP_VERSION, settings, customPresets };
@@ -1721,12 +2019,14 @@
               !isCompleteSettings(backup.settings) || !validCustomPresets(backup.customPresets)) {
             throw new Error("無効な設定ファイル");
           }
-          if (!changeSettings(backup.settings, backup.customPresets)) {
+          if (!changeSettings(normalizeSettings(backup.settings), normalizeCustomPresets(backup.customPresets))) {
             transferStatus.textContent = "インポートした設定を保存できませんでした。";
             return;
           }
           presetUndo = undefined;
           undoPreset.hidden = true;
+          closeCustomPresetForm();
+          customPresetStatus.textContent = "";
           importFile.value = "";
           transferStatus.textContent = "設定とカスタムプリセットをインポートしました。";
         } catch {
@@ -1737,6 +2037,7 @@
         }
       });
       showSeconds.addEventListener("change", () => changeSettings({ showSeconds: showSeconds.checked }));
+      yearDigits.addEventListener("change", () => changeSettings({ yearDigits: Number(yearDigits.value) }));
       fitClock.addEventListener("change", () => changeSettings({ fitClock: fitClock.checked }));
       undoPreset.addEventListener("click", () => {
         const previous = presetUndo;
@@ -1761,6 +2062,13 @@
 
       const pad = (number) => String(number).padStart(2, "0");
 
+      function formatDate(now, digits) {
+        const monthDay = pad(now.getMonth() + 1) + "/" + pad(now.getDate());
+        if (digits === 0) return monthDay;
+        const year = String(now.getFullYear()).padStart(4, "0");
+        return year.slice(-digits) + "/" + monthDay;
+      }
+
       function updateDigits(digits, value) {
         digits.forEach((digit, index) => {
           const number = value[index];
@@ -1775,19 +2083,28 @@
         const hour = pad(now.getHours());
         const minute = pad(now.getMinutes());
         const second = pad(now.getSeconds());
-        const date = pad(now.getMonth() + 1) + "/" + pad(now.getDate()) + " " + DAYS[now.getDay()];
+        const date = formatDate(now, settings.yearDigits);
+        const weekday = DAYS[now.getDay()];
         if (backgroundDeadline) updateBackgroundCountdown();
         for (const target of clockTargets) {
           updateDigits(target.hour, hour);
           updateDigits(target.minute, minute);
           updateDigits(target.second, second);
-          if (target.date.textContent !== date) target.date.textContent = date;
+          if (target.date.textContent !== date) {
+            target.date.replaceChildren(...Array.from(date, (character) => {
+              if (character === "/") return character;
+              const number = document.createElement("span");
+              number.className = "date-number";
+              number.textContent = character;
+              return number;
+            }));
+          }
+          if (target.weekday.textContent !== weekday) target.weekday.textContent = weekday;
         }
       }
 
       render();
       // 次の正秒に合わせて起動し、以降は1000msごとに更新する。
-      updateClock();
       setTimeout(() => {
         updateClock();
         setInterval(updateClock, 1000);
